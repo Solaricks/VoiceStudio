@@ -109,12 +109,28 @@ A long script grows the editor inside the page's own scroll container, so it nev
 
 ### Editing-suite layout
 
-Stories lays out like an editing suite. The setup pane sits on the left, the
-script in the middle, and the selected line's inspector on the right whenever
-the editor has room, with the timeline docked along the bottom. With a measured
+Stories lays out like an editing suite. Windows at least 64rem wide dock the
+workspace into five panels: Project setup (with Generate pinned at its foot) and
+Cast on the left, Script in the middle, the selected line's Inspector on the
+right, and the Timeline across the full width underneath. Drag a panel by its
+header onto any side of another panel or of the window to move it, and drag the
+band between two panels to resize them; each panel scrolls on its own and the
+timeline's rows grow into the height it is given. The **Layout** button in the
+title bar offers Editing, Script first and Timeline first, each drawn as a
+thumbnail; an arrangement made by dragging is kept on this device until a Layout
+choice replaces it. The title bar also holds the open story's name, which drops
+down saving, **New project** and the saved projects to switch to, and the
+script's Import, Undo, Redo and Clear actions. The default arrangement fits the
+window: the side panels keep the width their controls need and the timeline is
+as tall as its speakers' rows. Audiobook docks the same way into Project setup
+(with the cast, chapter previews and Generate), Chapters, the Script and, once
+there is a render, Output across the bottom, with Editing and Script first
+layouts. Narrower windows keep the stacked page: the setup pane with its
+Projects tab, then the script with the inspector beside it when there is room
+and the timeline pinned along the bottom. With a measured
 render, **Previous line** and **Next line** in the timeline header (or ↑ and ↓
 outside a text field) move the playhead between line starts; at a line's start,
-↑ goes back one more line. Undo and redo in the Script header (Ctrl+Z and
+↑ goes back one more line. Undo and redo (Ctrl+Z and
 Ctrl+Shift+Z or Ctrl+Y, ⌘ on macOS) step through edits to the lines and cast;
 typing in one line counts as one step, and inside a text field the keys keep
 the field's own undo. Opening another story starts a fresh history.

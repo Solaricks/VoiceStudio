@@ -4566,8 +4566,6 @@
     "activeCount": "Активні завантаження: {{count}}"
   },
   "disabledReason": {
-    "files_required": "Спершу додайте принаймні одне відео.",
-    "languages_required": "Виберіть принаймні одну цільову мову.",
     "language_required": "Спершу виберіть цільову мову.",
     "translation_not_ready": "Спершу налаштуйте рушій перекладу.",
     "recovery_pending": "Спершу продовжте або скасуйте перерваний крок.",
@@ -4767,6 +4765,8 @@
     "moved": "{{panel}}: переміщено",
     "resize": "Змінити розмір панелей",
     "layout": "Розкладка",
+    "layout_edit": "Монтаж",
+    "layout_timeline": "Спочатку таймлайн",
     "layout_auto": "Як у відео",
     "layout_landscape": "Широке зображення",
     "layout_portrait": "Високе зображення",

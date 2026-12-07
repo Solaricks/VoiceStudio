@@ -33,7 +33,6 @@ type Destination = readonly [
     | '/audiobook'
     | '/projects'
     | '/tools'
-    | '/batch'
     | '/gallery'
     | '/dub'
     | '/design'
@@ -41,10 +40,13 @@ type Destination = readonly [
     | '/personas'
     | '/workflows'
     | '/integrations'
-    | '/api-activity',
+    | '/api-activity'
+    | '/pro',
   label: string,
   icon: typeof AudioLinesIcon,
   activate?: () => void,
+  /** Part of VoiceStudio Pro: the entry carries a Pro badge and opens the Pro page. */
+  pro?: boolean,
 ];
 
 const openSaved = () => setWorkspace({ libraryOpen: true, libraryTab: 'voices' });
@@ -61,7 +63,7 @@ const storyDestinations: Destination[] = [
 ];
 const dubDestinations: Destination[] = [
   ['/dub', 'dubWorkspace.title', FilmIcon],
-  ['/batch', 'nav.batch_dub', LayersIcon],
+  ['/pro', 'nav.batch_dub', LayersIcon, undefined, true],
 ];
 const transcribeDestination: Destination = ['/transcriptions', 'nav.transcribe', MicIcon];
 const projectsDestination: Destination = ['/projects', 'projects.title', FolderIcon];
@@ -92,7 +94,7 @@ const iconMotion: Record<Destination[0], string> = {
   '/stories': 'wave',
   '/audiobook': 'tilt',
   '/dub': 'tilt',
-  '/batch': 'lift',
+  '/pro': 'lift',
   '/transcriptions': 'nudge',
   '/workflows': 'pulse',
   '/projects': 'lift',
@@ -102,7 +104,7 @@ const iconMotion: Record<Destination[0], string> = {
 };
 
 function NavigationLink({
-  destination: [to, label, Icon, activate],
+  destination: [to, label, Icon, activate, pro],
   compact = false,
   nested = false,
   flyout = false,
@@ -141,11 +143,19 @@ function NavigationLink({
     >
       <Icon
         className={iconClass}
-        data-tone={to.slice(1)}
+        data-tone={pro ? 'batch' : to.slice(1)}
         data-motion={iconMotion[to]}
         aria-hidden="true"
       />
       {!compact && <span className="truncate">{t(label)}</span>}
+      {!compact && pro && (
+        <span
+          data-slot="pro-badge"
+          className="ms-auto shrink-0 rounded-full bg-primary/15 px-1.5 py-px text-[10px] font-semibold tracking-wide text-primary uppercase"
+        >
+          {t('supportPlans.pro')}
+        </span>
+      )}
     </Link>
   );
   if (!compact) return link;

@@ -4536,8 +4536,6 @@
     "activeCount": "진행 중인 다운로드: {{count}}"
   },
   "disabledReason": {
-    "files_required": "먼저 동영상을 하나 이상 추가하세요.",
-    "languages_required": "대상 언어를 하나 이상 고르세요.",
     "language_required": "먼저 대상 언어를 고르세요.",
     "translation_not_ready": "먼저 번역 엔진을 설정하세요.",
     "recovery_pending": "먼저 중단된 단계를 다시 시작하거나 취소하세요.",
@@ -4733,6 +4731,8 @@
     "moved": "{{panel}} 이동됨",
     "resize": "패널 크기 조정",
     "layout": "레이아웃",
+    "layout_edit": "편집",
+    "layout_timeline": "타임라인 우선",
     "layout_auto": "영상에 맞춤",
     "layout_landscape": "가로 영상",
     "layout_portrait": "세로 영상",

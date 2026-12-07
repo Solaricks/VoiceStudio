@@ -4536,8 +4536,6 @@
     "activeCount": "Đang tải xuống: {{count}}"
   },
   "disabledReason": {
-    "files_required": "Hãy thêm ít nhất một video trước.",
-    "languages_required": "Chọn ít nhất một ngôn ngữ đích.",
     "language_required": "Hãy chọn ngôn ngữ đích trước.",
     "translation_not_ready": "Hãy thiết lập công cụ dịch trước.",
     "recovery_pending": "Hãy tiếp tục hoặc hủy bước bị gián đoạn trước.",
@@ -4733,6 +4731,8 @@
     "moved": "Đã di chuyển {{panel}}",
     "resize": "Đổi kích thước bảng",
     "layout": "Bố cục",
+    "layout_edit": "Biên tập",
+    "layout_timeline": "Dòng thời gian trước",
     "layout_auto": "Theo video",
     "layout_landscape": "Hình ngang",
     "layout_portrait": "Hình dọc",

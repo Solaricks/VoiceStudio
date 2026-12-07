@@ -69,7 +69,8 @@ try {
     ['Stories', 'Stories', '/stories'],
     ['Stories', 'Audiobook', '/audiobook'],
     ['Dubbing', 'Dubbing', '/dub'],
-    ['Dubbing', 'Batch Dubbing', '/batch'],
+    // Batch dubbing is part of VoiceStudio Pro: its entry carries the badge and opens the Pro page.
+    ['Dubbing', 'Batch Dubbing Pro', '/pro'],
   ];
   for (const [group, item, path] of routes) {
     await page.goto((process.env.VOICESTUDIO_UI_URL || 'http://localhost:3912') + '/#/design');

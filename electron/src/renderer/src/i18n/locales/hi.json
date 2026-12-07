@@ -4536,8 +4536,6 @@
     "activeCount": "चल रहे डाउनलोड: {{count}}"
   },
   "disabledReason": {
-    "files_required": "पहले कम से कम एक वीडियो जोड़ें।",
-    "languages_required": "कम से कम एक लक्ष्य भाषा चुनें।",
     "language_required": "पहले लक्ष्य भाषा चुनें।",
     "translation_not_ready": "पहले अनुवाद इंजन सेट अप करें।",
     "recovery_pending": "पहले रुके हुए चरण को फिर से शुरू करें या रद्द करें।",
@@ -4733,6 +4731,8 @@
     "moved": "{{panel}} ले जाया गया",
     "resize": "पैनल का आकार बदलें",
     "layout": "लेआउट",
+    "layout_edit": "संपादन",
+    "layout_timeline": "पहले टाइमलाइन",
     "layout_auto": "वीडियो के अनुसार",
     "layout_landscape": "चौड़ी तस्वीर",
     "layout_portrait": "लंबी तस्वीर",

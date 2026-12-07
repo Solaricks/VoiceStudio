@@ -11,7 +11,6 @@ export const ROUTES = Object.freeze([
   '/stories',
   '/audiobook',
   '/dub',
-  '/batch',
   '/projects',
   '/tools',
   '/integrations',

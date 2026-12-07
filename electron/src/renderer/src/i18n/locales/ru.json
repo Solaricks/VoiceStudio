@@ -4566,8 +4566,6 @@
     "activeCount": "Активные загрузки: {{count}}"
   },
   "disabledReason": {
-    "files_required": "Сначала добавьте хотя бы одно видео.",
-    "languages_required": "Выберите хотя бы один целевой язык.",
     "language_required": "Сначала выберите целевой язык.",
     "translation_not_ready": "Сначала настройте движок перевода.",
     "recovery_pending": "Сначала продолжите или отмените прерванный шаг.",
@@ -4767,6 +4765,8 @@
     "moved": "{{panel}}: перемещено",
     "resize": "Изменить размер панелей",
     "layout": "Раскладка",
+    "layout_edit": "Монтаж",
+    "layout_timeline": "Сначала таймлайн",
     "layout_auto": "Как в видео",
     "layout_landscape": "Широкая картинка",
     "layout_portrait": "Высокая картинка",

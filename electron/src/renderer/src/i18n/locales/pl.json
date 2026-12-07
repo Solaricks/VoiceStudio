@@ -4566,8 +4566,6 @@
     "activeCount": "Trwające pobierania: {{count}}"
   },
   "disabledReason": {
-    "files_required": "Najpierw dodaj co najmniej jeden film.",
-    "languages_required": "Wybierz co najmniej jeden język docelowy.",
     "language_required": "Najpierw wybierz język docelowy.",
     "translation_not_ready": "Najpierw skonfiguruj silnik tłumaczenia.",
     "recovery_pending": "Najpierw wznów lub anuluj przerwany krok.",
@@ -4767,6 +4765,8 @@
     "moved": "Przeniesiono: {{panel}}",
     "resize": "Zmień rozmiar paneli",
     "layout": "Układ",
+    "layout_edit": "Edycja",
+    "layout_timeline": "Najpierw oś czasu",
     "layout_auto": "Jak w wideo",
     "layout_landscape": "Szeroki obraz",
     "layout_portrait": "Wysoki obraz",

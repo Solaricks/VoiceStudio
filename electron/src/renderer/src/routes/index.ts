@@ -8,7 +8,6 @@ const HomePage = lazyRouteComponent(() => import('@/features/home/home-page'), '
 const ClonePage = lazyRouteComponent(() => import('@/features/clone/clone-page'), 'ClonePage');
 const DesignPage = lazyRouteComponent(() => import('@/features/design/design-page'), 'DesignPage');
 const DubPage = lazyRouteComponent(() => import('@/features/dub/dub-page'), 'DubPage');
-const BatchPage = lazyRouteComponent(() => import('@/features/batch/batch-page'), 'BatchPage');
 const GalleryPage = lazyRouteComponent(
   () => import('@/features/gallery/gallery-page'),
   'GalleryPage',
@@ -72,7 +71,6 @@ export const PAGES = [
   SavedVoicesPage,
   TranscriptionsPage,
   ProjectsPage,
-  BatchPage,
   GalleryPage,
   WorkflowsPage,
   CallsPage,
@@ -202,7 +200,10 @@ export const galleryRoute = createRoute({
 export const batchRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/batch',
-  component: BatchPage,
+  // Batch dubbing moved to VoiceStudio Pro; an old link lands on the Pro page.
+  beforeLoad: () => {
+    throw redirect({ to: '/pro' });
+  },
 });
 export const callsRoute = createRoute({
   getParentRoute: () => rootRoute,

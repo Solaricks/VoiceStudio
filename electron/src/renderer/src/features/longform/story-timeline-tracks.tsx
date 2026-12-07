@@ -4,6 +4,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
@@ -57,6 +58,7 @@ export function TimelineTracks({
   total,
   zoom,
   height,
+  lane = 24,
   time,
   canSeek,
   rowOf,
@@ -87,6 +89,8 @@ export function TimelineTracks({
   total: number;
   zoom: number;
   height: number;
+  /** A track row's height in pixels; a docked timeline grows its rows into the room it has. */
+  lane?: number;
   /** Playhead position in seconds, or null to hide it. */
   time: number | null;
   canSeek: boolean;
@@ -239,7 +243,11 @@ export function TimelineTracks({
       <>
         {tracks.map((track) => {
           return (
-            <div key={track.id} data-role={track.id} className="flex h-6 border-b border-border/20">
+            <div
+              key={track.id}
+              data-role={track.id}
+              className="flex h-(--lane) border-b border-border/20"
+            >
               <div
                 className="group/role sticky left-0 z-10 flex shrink-0 items-center gap-1.5 border-e border-border/40 bg-card ps-2 pe-1 text-[11px] text-muted-foreground"
                 style={{ width: TRACK_LABEL_WIDTH }}
@@ -275,7 +283,7 @@ export function TimelineTracks({
                       aria-label={text.slice(0, 80)}
                       title={text.slice(0, 160)}
                       className={cn(
-                        'absolute inset-y-0.5 truncate rounded-[3px] border border-border/60 bg-muted-foreground/35 px-1 text-start text-[10px] leading-[18px] text-foreground/90 outline-none hover:brightness-125 focus-visible:ring-1 focus-visible:ring-ring',
+                        'absolute inset-y-0.5 truncate rounded-[3px] border border-border/60 bg-muted-foreground/35 px-1 text-start text-[10px] leading-[calc(var(--lane)-6px)] text-foreground/90 outline-none hover:brightness-125 focus-visible:ring-1 focus-visible:ring-ring',
                         onMove && 'cursor-grab active:cursor-grabbing',
                         dragging && 'z-10 border-dashed border-primary ring-1 ring-primary',
                         dragId && 'transition-[left] duration-100 ease-out',
@@ -366,7 +374,7 @@ export function TimelineTracks({
       dir="ltr"
       data-slot="timeline-scroller"
       className="studio-scrollbar relative overflow-auto overscroll-contain"
-      style={{ maxHeight: height }}
+      style={{ maxHeight: height, '--lane': `${lane}px` } as CSSProperties}
     >
       <div
         className="relative"

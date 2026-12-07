@@ -4536,8 +4536,6 @@
     "activeCount": "Unduhan berjalan: {{count}}"
   },
   "disabledReason": {
-    "files_required": "Tambahkan setidaknya satu video terlebih dahulu.",
-    "languages_required": "Pilih setidaknya satu bahasa target.",
     "language_required": "Pilih bahasa target terlebih dahulu.",
     "translation_not_ready": "Siapkan mesin terjemahan terlebih dahulu.",
     "recovery_pending": "Lanjutkan atau batalkan langkah yang terhenti terlebih dahulu.",
@@ -4733,6 +4731,8 @@
     "moved": "{{panel}} dipindahkan",
     "resize": "Ubah ukuran panel",
     "layout": "Tata letak",
+    "layout_edit": "Penyuntingan",
+    "layout_timeline": "Lini masa dahulu",
     "layout_auto": "Ikuti video",
     "layout_landscape": "Gambar lebar",
     "layout_portrait": "Gambar tegak",

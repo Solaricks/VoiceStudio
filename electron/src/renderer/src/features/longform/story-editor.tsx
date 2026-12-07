@@ -3,6 +3,7 @@ import { previewStoryLine } from './story-preview';
 import { storyVoicesReady } from './story-inputs';
 import { DEFAULT_SPLIT_MODE, splitStoryText, type SplitMode } from '@shared/utils/splitStoryText';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { buildAutoCast } from '@shared/utils/autoCast';
 import { SAMPLE_STORY_CAST, SAMPLE_STORY_LINES, SAMPLE_STORY_NAME } from '@shared/data/sampleStory';
 import { useTranslation } from 'react-i18next';
@@ -30,6 +31,7 @@ import { StoryInspector } from './story-inspector';
 import { usePlaybackValue } from '@/lib/audio/playback-clock';
 import { MemoStoryBlock } from './story-block';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { StoryImport } from './story-import';
 import { PipelineFailure } from '@/components/pipeline-failure';
 import { describeError } from '@/lib/api/client';
@@ -47,6 +49,9 @@ interface Props {
   onBusy?: (busy: boolean) => void;
   /** Loads a text file into the paste box (the page owns file reading). */
   onImportFile?: (file: File) => void;
+  /** Docked: the inspector is drawn into this panel instead of beside the script. */
+  inspectorHost?: HTMLElement | null;
+  docked?: boolean;
 }
 
 function insertStoryToken(text: string, caret: number, token: string) {
@@ -95,6 +100,8 @@ export function StoryEditor({
   onChange,
   onBusy,
   onImportFile,
+  inspectorHost,
+  docked = false,
 }: Props) {
   const { t } = useTranslation();
   const controller = useRef<AbortController | null>(null);
@@ -294,10 +301,30 @@ export function StoryEditor({
         profileId: null,
       })),
     });
+  const inspector = (
+    <StoryInspector
+      draft={draft}
+      profiles={profiles}
+      line={selected}
+      clips={timeline.clips}
+      disabled={disabled}
+      canPreview={
+        Boolean(selected) &&
+        canSynthesize &&
+        storyVoicesReady({ ...draft, lines: selected ? [selected] : [] }, profiles)
+      }
+      previewing={Boolean(selected) && previewing === selected?.id}
+      trackOf={(character) => trackOf(draft.cast, character)}
+      onUpdate={(patch) => selected && update(selected.id, patch)}
+      onPreview={() => selected && void audition(selected)}
+      onStopPreview={() => controller.current?.abort()}
+    />
+  );
   return (
     // Deliberately not min-h-0: the page column is what scrolls. A root that could
     // shrink would let a tall script spill over the pinned generate controls.
     <div data-slot="story-editor" className="@container/editor space-y-4 flex-1">
+      {docked && inspectorHost && createPortal(inspector, inspectorHost)}
       {previewError && (
         <PipelineFailure fallback={previewError} onDismiss={() => setPreviewError(null)} />
       )}
@@ -400,7 +427,10 @@ export function StoryEditor({
       {draft.lines.length > 0 && (
         <div
           data-slot="story-workspace"
-          className="@min-[40rem]/editor:grid @min-[40rem]/editor:grid-cols-[minmax(0,1fr)_15rem] @min-[40rem]/editor:items-start @min-[60rem]/editor:grid-cols-[minmax(0,1fr)_18rem]"
+          className={cn(
+            !docked &&
+              '@min-[40rem]/editor:grid @min-[40rem]/editor:grid-cols-[minmax(0,1fr)_15rem] @min-[40rem]/editor:items-start @min-[60rem]/editor:grid-cols-[minmax(0,1fr)_18rem]',
+          )}
         >
           <div className="min-w-0 space-y-4">
             <div
@@ -513,29 +543,15 @@ export function StoryEditor({
               />
             </div>
           </div>
-          <aside
-            aria-label={t('stories.inspector')}
-            data-slot="story-inspector"
-            className="sticky top-0 hidden max-h-[calc(100vh-7rem)] overflow-y-auto border-s border-border/50 ps-4 pe-1 pt-1 @min-[40rem]/editor:block"
-          >
-            <StoryInspector
-              draft={draft}
-              profiles={profiles}
-              line={selected}
-              clips={timeline.clips}
-              disabled={disabled}
-              canPreview={
-                Boolean(selected) &&
-                canSynthesize &&
-                storyVoicesReady({ ...draft, lines: selected ? [selected] : [] }, profiles)
-              }
-              previewing={Boolean(selected) && previewing === selected?.id}
-              trackOf={(character) => trackOf(draft.cast, character)}
-              onUpdate={(patch) => selected && update(selected.id, patch)}
-              onPreview={() => selected && void audition(selected)}
-              onStopPreview={() => controller.current?.abort()}
-            />
-          </aside>
+          {!docked && (
+            <aside
+              aria-label={t('stories.inspector')}
+              data-slot="story-inspector"
+              className="sticky top-0 hidden max-h-[calc(100vh-7rem)] overflow-y-auto border-s border-border/50 ps-4 pe-1 pt-1 @min-[40rem]/editor:block"
+            >
+              {inspector}
+            </aside>
+          )}
         </div>
       )}
       <StoryStems

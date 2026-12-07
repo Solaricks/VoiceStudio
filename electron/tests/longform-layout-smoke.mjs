@@ -116,6 +116,28 @@ try {
     await page.locator('[data-slot=story-editor]').waitFor();
     await startFakeRender(page);
 
+    if (screen.width >= 1024) {
+      // Wide Stories is a dock: Generate stays pinned at the foot of the Setup panel,
+      // and a long script scrolls inside its own panel instead of the page.
+      const panel = page.locator('[data-dock-panel="setup"]');
+      const stop = panel.locator('[data-slot=generate-panel]').getByRole('button', { name: 'Stop', exact: true });
+      await stop.waitFor();
+      assertContained(await stop.boundingBox(), await panel.boundingBox(), `${screen.label}: Stop in setup panel`);
+      assert.equal(await page.locator('[data-slot=generate-panel]').count(), 1, `${screen.label}: one generate panel`);
+      const script = page.locator('[data-dock-panel="script"]');
+      const scroller = script.locator('.studio-scrollbar').first();
+      assert.ok(
+        await scroller.evaluate((el) => el.scrollHeight > el.clientHeight),
+        `${screen.label}: script scrolls in its panel`,
+      );
+      assert.ok(
+        await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight),
+        `${screen.label}: the page itself does not scroll`,
+      );
+      assert.deepEqual(pageErrors, [], `${screen.label}: page errors`);
+      await page.close();
+      continue;
+    }
     const setup = page.locator('[data-slot=secondary-sidebar]');
     const stopInSetup = setup.locator('[data-slot=generate-panel]').getByRole('button', { name: 'Stop', exact: true });
     await stopInSetup.waitFor();

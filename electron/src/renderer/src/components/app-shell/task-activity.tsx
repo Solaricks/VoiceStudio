@@ -161,7 +161,6 @@ export function useTaskActivity(enabled: boolean, open: boolean) {
       error: job.error,
       progress: active && job.status === 'running' ? (job.progress?.percent ?? null) : undefined,
       actions: [
-        { label: t('nav.batch_dub'), run: () => navigate({ to: '/batch' }) },
         ...(active || (job.retry_ready !== false && !job.setup_required)
           ? [
               {

@@ -4536,8 +4536,6 @@
     "activeCount": "กำลังดาวน์โหลด: {{count}}"
   },
   "disabledReason": {
-    "files_required": "เพิ่มวิดีโออย่างน้อยหนึ่งรายการก่อน",
-    "languages_required": "เลือกภาษาเป้าหมายอย่างน้อยหนึ่งภาษา",
     "language_required": "เลือกภาษาเป้าหมายก่อน",
     "translation_not_ready": "ตั้งค่าเอนจินแปลภาษาก่อน",
     "recovery_pending": "ทำขั้นตอนที่ค้างอยู่ต่อหรือยกเลิกก่อน",
@@ -4733,6 +4731,8 @@
     "moved": "ย้าย {{panel}} แล้ว",
     "resize": "ปรับขนาดแผง",
     "layout": "เลย์เอาต์",
+    "layout_edit": "ตัดต่อ",
+    "layout_timeline": "ไทม์ไลน์ก่อน",
     "layout_auto": "ตามวิดีโอ",
     "layout_landscape": "ภาพแนวนอน",
     "layout_portrait": "ภาพแนวตั้ง",

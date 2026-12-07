@@ -28,7 +28,10 @@ export function StoriesResultDock({
   onDownload,
   onMoveLine,
   onChangeLines,
+  fill,
 }: ResultActions & {
+  /** Shown as a docked panel instead of the strip pinned under the script. */
+  fill?: boolean;
   /** Move a line by dragging its clip; absent while editing is locked. */
   onMoveLine?: (id: string, slot: DropSlot) => void;
   /** Replace the script's lines from the timeline (blade, marks); absent while locked. */
@@ -38,6 +41,7 @@ export function StoriesResultDock({
   return (
     <StoryTimeline
       draft={draft}
+      fill={fill}
       onMoveLine={onMoveLine}
       onChangeLines={onChangeLines}
       src={draft.output ? audioSrc(draft.output) : null}

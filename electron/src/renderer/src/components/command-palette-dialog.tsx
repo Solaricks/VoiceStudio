@@ -21,7 +21,12 @@ import { isMac } from '@/components/bridge';
 import { KeyboardCheatsheet } from '@/components/keyboard-cheatsheet';
 import { useTheme } from '@/hooks/use-theme';
 import { formatRelative } from '@/features/clone/format';
-import { matchingCommands, recentTakes, takeLength, type CommandItem } from './command-palette-items';
+import {
+  matchingCommands,
+  recentTakes,
+  takeLength,
+  type CommandItem,
+} from './command-palette-items';
 import { CommandPaletteSearchStatus } from './command-palette-search-status';
 import {
   AudioLinesIcon,
@@ -136,7 +141,8 @@ export function CommandPaletteDialog({
       keywords: ['batch', 'queue'],
       group: workspaceGroup,
       icon: LayersIcon,
-      run: () => navigate({ to: '/batch' }),
+      // Batch dubbing is part of VoiceStudio Pro.
+      run: () => navigate({ to: '/pro' }),
     },
     {
       id: 'voices',
@@ -416,7 +422,9 @@ export function CommandPaletteDialog({
                 const forward = event.key === 'ArrowDown';
                 const next =
                   active < 0
-                    ? (forward ? 0 : items.length - 1)
+                    ? forward
+                      ? 0
+                      : items.length - 1
                     : (active + (forward ? 1 : -1) + items.length) % items.length;
                 setActive(next);
                 document

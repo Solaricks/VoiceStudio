@@ -4532,8 +4532,6 @@
     "activeCount": "正在进行的下载：{{count}}"
   },
   "disabledReason": {
-    "files_required": "请先至少添加一个视频。",
-    "languages_required": "请至少选择一种目标语言。",
     "translation_not_ready": "请先设置翻译引擎。",
     "recovery_pending": "请先继续或取消被中断的步骤。",
     "segments_required": "请先转写视频。",
@@ -4733,6 +4731,8 @@
     "moved": "已移动{{panel}}",
     "resize": "调整面板大小",
     "layout": "布局",
+    "layout_edit": "编辑",
+    "layout_timeline": "时间线优先",
     "layout_auto": "跟随视频",
     "layout_landscape": "横向画面",
     "layout_portrait": "竖向画面",

@@ -69,6 +69,20 @@ reference pane, and an empty script prompts with the selected voice name.
 Paste and Insert remain secondary actions; Insert explains expression tokens
 in its accessible label and tooltip. These refinements preserve the anchored layout.
 
+Windows at least 64rem wide dock the composer into three panels once a voice is
+chosen: the Script (the voice selector in its header, the synthesis bar pinned
+underneath), the Voice sample, and the Latest take, which shows a take picked
+from Recent takes instead while one is open. Drag a panel by its header to move
+it and the band between two panels to resize them. The **Layout** button in the
+title bar offers Editing and Script first; a dragged arrangement is kept on this
+device until a Layout choice replaces it. Narrower windows keep the single
+column, where Voice sample and Recent takes open as side panes.
+
+Choosing a voice uses the window's width: saved voices on the left (two columns
+once there are more than four) and **Add a new voice** beside them. Each voice
+card carries its own tint and a decorative waveform drawn from the voice, not
+from its audio.
+
 ## Reference transcription and editing
 
 The save-profile view uses the editor's full content width. New uploaded or

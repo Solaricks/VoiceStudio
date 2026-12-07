@@ -78,7 +78,10 @@ export function ChapterOutline({
   textareaRef,
   disabled,
   onJump,
+  fill = false,
 }: {
+  /** A docked panel that brings its own header: the list alone, as tall as the panel. */
+  fill?: boolean;
   script: string;
   caret?: number;
   textareaRef: RefObject<HTMLTextAreaElement | null>;
@@ -102,23 +105,36 @@ export function ChapterOutline({
     <nav
       data-slot="audiobook-chapter-outline"
       aria-label={t('audiobook.outline')}
-      className="flex max-h-36 min-w-0 flex-col gap-1 overflow-y-auto rounded-lg border border-border/60 bg-muted/15 p-1.5 lg:max-h-none lg:w-56 lg:shrink-0"
+      className={
+        fill
+          ? 'studio-scrollbar flex min-h-0 min-w-0 flex-1 flex-col gap-1 overflow-y-auto p-2'
+          : 'flex max-h-36 min-w-0 flex-col gap-1 overflow-y-auto rounded-lg border border-border/60 bg-muted/15 p-1.5 lg:max-h-none lg:w-56 lg:shrink-0'
+      }
     >
-      <p className="flex items-center gap-1.5 px-1.5 py-0.5 text-[11px] font-medium tracking-[0.01em] text-muted-foreground">
-        <ListTreeIcon className="size-3.5" />
-        {t('audiobook.outline')}
-      </p>
+      {!fill && (
+        <p className="flex items-center gap-1.5 px-1.5 py-0.5 text-[11px] font-medium tracking-[0.01em] text-muted-foreground">
+          <ListTreeIcon className="size-3.5" />
+          {t('audiobook.outline')}
+        </p>
+      )}
       {chapters.length === 0 ? (
         <p className="px-1.5 py-1 text-xs leading-5 text-muted-foreground">
           {t('audiobook.outline_empty')}
         </p>
       ) : (
-        <ul className="flex flex-wrap gap-1 lg:flex-col lg:flex-nowrap">
+        <ul
+          className={
+            fill ? 'flex flex-col gap-1' : 'flex flex-wrap gap-1 lg:flex-col lg:flex-nowrap'
+          }
+        >
           {chapters.map((chapter) => {
             const title = chapter.title || t('audiobook.chapter_n', { n: chapter.index + 1 });
             const active = chapter.index === activeIndex;
             return (
-              <li key={`${chapter.index}:${chapter.start}`} className="min-w-0 lg:w-full">
+              <li
+                key={`${chapter.index}:${chapter.start}`}
+                className={fill ? 'w-full min-w-0' : 'min-w-0 lg:w-full'}
+              >
                 <Button
                   type="button"
                   size="sm"

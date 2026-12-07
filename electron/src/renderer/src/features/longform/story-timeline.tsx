@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/utils';
 import {
   AudioWaveformIcon,
   ChevronDownIcon,
@@ -69,8 +70,11 @@ export function StoryTimeline({
   status,
   onMoveLine,
   onChangeLines,
+  fill = false,
 }: {
   draft: Draft;
+  /** A docked panel: always open, as tall as its panel, and dragged by its header. */
+  fill?: boolean;
   /** Replace the script's lines (blade, marks); absent while editing is locked. */
   onChangeLines?: (lines: Line[]) => void;
   /** Move a line by dragging its clip; absent while editing is locked. */
@@ -136,7 +140,7 @@ export function StoryTimeline({
   // K pauses, L plays (again for faster), Home/End go to either end.
   const player = useRef<MediaPlayerInstance | null>(null);
   const [skimming, toggleSkimming] = useSkimming();
-  const shown = open && timeline.clips.length > 0;
+  const shown = (fill || open) && timeline.clips.length > 0;
   // Line steps need a render whose clips match its audio.
   const canStep = Boolean(src) && timeline.measured && timeline.clips.length > 0;
   const starts = useMemo(() => timeline.clips.map((clip) => clip.start), [timeline.clips]);
@@ -231,6 +235,18 @@ export function StoryTimeline({
   const peaks = useRenderPeaks(timeline.measured ? draft.output : '', timeline.total);
 
   const [height, setHeight] = useState(readHeight);
+  // Docked, the lanes take whatever height the panel has left.
+  const lanes = useRef<HTMLDivElement>(null);
+  const [fillHeight, setFillHeight] = useState(MIN_HEIGHT);
+  useEffect(() => {
+    const node = lanes.current;
+    if (!fill || !node || typeof ResizeObserver === 'undefined') return;
+    const measure = () => setFillHeight(Math.max(MIN_HEIGHT / 2, Math.floor(node.clientHeight)));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [fill, shown]);
   const resize = (next: number) => {
     const clamped = Math.round(Math.max(MIN_HEIGHT, Math.min(MAX_HEIGHT, next)));
     setHeight(clamped);
@@ -296,20 +312,31 @@ export function StoryTimeline({
     event.preventDefault();
   };
 
-  if (!timeline.clips.length && !src) return null;
+  if (!timeline.clips.length && !src && !fill) return null;
   return (
     <section
       data-slot="story-timeline"
       aria-label={t('stories.timeline')}
       onKeyDown={onKeyDown}
-      className="overflow-hidden border-t border-border/70 bg-card"
+      className={cn(
+        'overflow-hidden bg-card',
+        fill ? 'flex h-full min-h-0 w-full flex-col' : 'border-t border-border/70',
+      )}
     >
-      <div className="flex h-9 items-center gap-1.5 border-b border-border/50 px-1.5">
-        <IconAction
-          label={t(open ? 'stories.hideTimeline' : 'stories.showTimeline')}
-          icon={open ? ChevronDownIcon : ChevronUpIcon}
-          onClick={() => setOpen((value) => !value)}
-        />
+      <div
+        data-dock-handle={fill ? '' : undefined}
+        className={cn(
+          'flex shrink-0 items-center gap-1.5 border-b px-1.5',
+          fill ? 'min-h-10 border-border bg-card/50 ps-3' : 'h-9 border-border/50',
+        )}
+      >
+        {!fill && (
+          <IconAction
+            label={t(open ? 'stories.hideTimeline' : 'stories.showTimeline')}
+            icon={open ? ChevronDownIcon : ChevronUpIcon}
+            onClick={() => setOpen((value) => !value)}
+          />
+        )}
         <AudioWaveformIcon className="size-3.5 text-primary" aria-hidden="true" />
         <span className="text-xs font-medium">{t('stories.timeline')}</span>
         <span
@@ -373,7 +400,7 @@ export function StoryTimeline({
             />
           </>
         )}
-        {open && (
+        {(fill || open) && (
           <>
             <IconAction
               label={t(skimming ? 'stories.skimOff' : 'stories.skimOn')}
@@ -416,46 +443,58 @@ export function StoryTimeline({
       )}
       {shown && (
         <>
-          <div
-            role="separator"
-            aria-orientation="horizontal"
-            aria-label={t('stories.resizeTimeline')}
-            aria-valuemin={MIN_HEIGHT}
-            aria-valuemax={MAX_HEIGHT}
-            aria-valuenow={height}
-            tabIndex={0}
-            data-slot="timeline-resize"
-            className="h-1.5 cursor-row-resize border-b border-border/40 bg-muted/30 outline-none hover:bg-primary/30 focus-visible:bg-primary/40"
-            onPointerDown={startResize}
-            onKeyDown={(event) => {
-              if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
-              event.preventDefault();
-              resize(height + (event.key === 'ArrowUp' ? 24 : -24));
-            }}
-          />
-          <TimelineTracks
-            tracks={tracks}
-            clips={timeline.clips}
-            total={total}
-            zoom={zoom}
-            height={height}
-            time={canSeek ? time : null}
-            canSeek={canSeek}
-            rowOf={rowOf}
-            textOf={textOf}
-            peaks={peaks}
-            skimming={skimming}
-            marked={marked}
-            range={range}
-            onSkim={onSkim}
-            onMove={onMoveLine}
-            onSeek={seek}
-            onClip={(clip) => {
-              // Estimated positions don't match the audio, so only select the line.
-              if (timeline.measured) seek(clip.start);
-              focusStoryLine(clip.id);
-            }}
-          />
+          {!fill && (
+            <div
+              role="separator"
+              aria-orientation="horizontal"
+              aria-label={t('stories.resizeTimeline')}
+              aria-valuemin={MIN_HEIGHT}
+              aria-valuemax={MAX_HEIGHT}
+              aria-valuenow={height}
+              tabIndex={0}
+              data-slot="timeline-resize"
+              className="h-1.5 cursor-row-resize border-b border-border/40 bg-muted/30 outline-none hover:bg-primary/30 focus-visible:bg-primary/40"
+              onPointerDown={startResize}
+              onKeyDown={(event) => {
+                if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+                event.preventDefault();
+                resize(height + (event.key === 'ArrowUp' ? 24 : -24));
+              }}
+            />
+          )}
+          <div ref={lanes} className={fill ? 'min-h-0 flex-1 overflow-hidden' : undefined}>
+            <TimelineTracks
+              tracks={tracks}
+              clips={timeline.clips}
+              total={total}
+              zoom={zoom}
+              height={fill ? fillHeight : height}
+              lane={
+                fill
+                  ? Math.max(
+                      24,
+                      Math.min(48, Math.floor((fillHeight - 28) / Math.max(1, tracks.length))),
+                    )
+                  : undefined
+              }
+              time={canSeek ? time : null}
+              canSeek={canSeek}
+              rowOf={rowOf}
+              textOf={textOf}
+              peaks={peaks}
+              skimming={skimming}
+              marked={marked}
+              range={range}
+              onSkim={onSkim}
+              onMove={onMoveLine}
+              onSeek={seek}
+              onClip={(clip) => {
+                // Estimated positions don't match the audio, so only select the line.
+                if (timeline.measured) seek(clip.start);
+                focusStoryLine(clip.id);
+              }}
+            />
+          </div>
         </>
       )}
     </section>

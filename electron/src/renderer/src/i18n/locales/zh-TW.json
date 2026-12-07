@@ -4536,8 +4536,6 @@
     "activeCount": "進行中的下載：{{count}}"
   },
   "disabledReason": {
-    "files_required": "請先至少新增一部影片。",
-    "languages_required": "請至少選擇一種目標語言。",
     "language_required": "請先選擇目標語言。",
     "translation_not_ready": "請先設定翻譯引擎。",
     "recovery_pending": "請先繼續或取消中斷的步驟。",
@@ -4733,6 +4731,8 @@
     "moved": "已移動{{panel}}",
     "resize": "調整面板大小",
     "layout": "版面",
+    "layout_edit": "編輯",
+    "layout_timeline": "時間軸優先",
     "layout_auto": "跟隨影片",
     "layout_landscape": "橫向畫面",
     "layout_portrait": "直向畫面",
