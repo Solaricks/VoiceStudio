@@ -371,6 +371,23 @@ models:
     size_gb: 5.0
     curated_on: [cuda]
 
+  - repo_id: "Qwen/Qwen3-TTS-12Hz-1.7B-Base"
+    label: "Qwen3-TTS 1.7B Base (voice cloning, CUDA — operator-provisioned)"
+    role: TTS
+    engines: [qwen3-tts]
+    size_gb: 3.9
+    platforms: [cuda]
+    required_files:
+      - "config.json"
+      - "model.safetensors"
+      - "tokenizer_config.json"
+      - "vocab.json"
+      - "merges.txt"
+      - "speech_tokenizer/config.json"
+      - "speech_tokenizer/model.safetensors"
+      - "speech_tokenizer/preprocessor_config.json"
+    note: "CUDA-only Base checkpoint (Apache-2.0, 10 languages). Operator-provisioned: the backend must be able to import faster-qwen3-tts (it pins transformers==5.15.1 / accelerate==1.12, which can downgrade the server stack — there is no safe one-click install yet), then set VOICESTUDIO_QWEN_CUDA_MODEL to the checkpoint. Measured peak VRAM ~5.7 GB. Base-only cloning from reference audio + transcript; no voice design. See docs/engines/qwen3-tts.md."
+
   - repo_id: "FunAudioLLM/Fun-CosyVoice3-0.5B-2512"
     label: "CosyVoice 3 0.5B (multilingual zero-shot)"
     role: TTS

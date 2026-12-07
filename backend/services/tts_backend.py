@@ -4369,7 +4369,7 @@ _INSTALL_HINTS: dict[str, str] = {
     "cosyvoice":     "git clone --recursive FunAudioLLM/CosyVoice + pip install -r requirements.txt + SoX",
     "kittentts":     "pip install kittentts  (ONNX, CPU-only, ~80 MB)",
     "mlx-audio":     "pip install mlx-audio  (Apple Silicon only)",
-    "qwen3-tts":     "Operator-provisioned CUDA engine. See docs/engines/mlx-audio.md for setup.",
+    "qwen3-tts":     "Operator-provisioned CUDA engine. The backend must import faster-qwen3-tts (it pins transformers==5.15.1 / accelerate==1.12, which can downgrade the server stack); there is no safe one-click install yet. See docs/engines/qwen3-tts.md.",
     "voxcpm2":       'pip install "voxcpm>=2.0.3"  (floor: 2.0.3 fixed Apple-Silicon audio quality; CPU/MPS supported, CUDA recommended for speed)',
     "moss-tts-nano": "git clone OpenMOSS/MOSS-TTS-Nano && pip install -e .  (not on PyPI)",
     "indextts2":     "git clone --branch indextts-2.5 https://github.com/index-tts/index-tts.git && cd index-tts && uv venv .venv && uv pip install --python .venv/bin/python -e .  (Windows: .venv\\Scripts\\python.exe; NOT uv sync --all-extras)",
@@ -4438,7 +4438,7 @@ _ENGINE_DOCS: dict[str, str] = {
     "audiocpp-dots":        "docs/engines/audio-cpp.md",
     "audiocpp-drama3":      "docs/engines/audio-cpp.md",
     "cosyvoice-gguf":       "docs/engines/cosyvoice-gguf.md",
-    "qwen3-tts":            "docs/engines/mlx-audio.md",
+    "qwen3-tts":            "docs/engines/qwen3-tts.md",
 }
 
 
