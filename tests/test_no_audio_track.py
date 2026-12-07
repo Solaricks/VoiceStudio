@@ -238,7 +238,7 @@ def test_clone_profile_refuses_reference_without_audio(video_only, tmp_path, mon
     with _raises_no_audio():
         asyncio.run(profiles.create_profile(
             name="Silent", ref_audio=upload, ref_text="hello", instruct="",
-            language="Auto", seed=None, personality="", kind="clone",
+            language="Auto", seed=None, personality="", description="", kind="clone",
             vd_states=None, image=None,
         ))
     assert not list(store.iterdir()), "the refused reference must not be kept"

@@ -84,7 +84,7 @@ def test_design_save_creates_row_when_model_unavailable(iso, monkeypatch):
             instruct="female, young adult, high pitch",
             language="English",
             seed=None,
-            personality="",
+            personality="", description="",
             kind="design",
             vd_states=json.dumps(_VD), design_recipe=None, engine=None,
         )
@@ -124,7 +124,7 @@ def test_cold_design_save_does_not_load_engine(iso, monkeypatch):
     async def save():
         return await asyncio.wait_for(prof.create_profile(
             name="Offline design", ref_audio=None, ref_text="", instruct="female",
-            language="English", seed=None, personality="", kind="design",
+            language="English", seed=None, personality="", description="", kind="design",
             vd_states=json.dumps(_VD), design_recipe=None, engine=None, image=None,
         ), timeout=1)
 
@@ -152,7 +152,7 @@ def test_warm_design_save_preserves_identity_sample(iso, monkeypatch):
     monkeypatch.setattr(arch, "_render_archetype_wav", render)
     result = asyncio.run(prof.create_profile(
         name="Warm design", ref_audio=None, ref_text="Sample line", instruct="female",
-        language="English", seed=None, personality="", kind="design",
+        language="English", seed=None, personality="", description="", kind="design",
         vd_states=json.dumps(_VD), design_recipe=None, engine=None, image=None,
     ))
     assert len(renders) == 1 and renders[0]["sample_script"] == "Sample line"
@@ -193,7 +193,7 @@ def test_design_save_cannot_cold_load_after_residency_check(iso, monkeypatch, on
     async def save():
         return await asyncio.wait_for(prof.create_profile(
             name="Unloaded during save", ref_audio=None, ref_text="", instruct="female",
-            language="English", seed=None, personality="", kind="design",
+            language="English", seed=None, personality="", description="", kind="design",
             vd_states=json.dumps(_VD), design_recipe=None, engine=None, image=None,
         ), timeout=1)
 
@@ -217,7 +217,7 @@ def test_all_auto_design_is_saveable(iso, monkeypatch):
             instruct="",
             language="Auto",
             seed=None,
-            personality="",
+            personality="", description="",
             kind="design",
             vd_states=json.dumps(_VD_AUTO), design_recipe=None, engine=None,
         )
@@ -247,7 +247,7 @@ def test_lazy_sample_renders_on_first_audio_request(iso, monkeypatch):
             instruct="female, calm",
             language="English",
             seed=None,
-            personality="",
+            personality="", description="",
             kind="design",
             vd_states=json.dumps(_VD), design_recipe=None, engine=None,
         )
@@ -293,7 +293,7 @@ def test_remote_pending_render_requires_an_admin_credential(iso, monkeypatch, cr
             instruct="female, calm",
             language="English",
             seed=None,
-            personality="",
+            personality="", description="",
             kind="design",
             vd_states=json.dumps(_VD), design_recipe=None, engine=None,
         )
@@ -396,7 +396,7 @@ def test_lazy_sample_fills_a_whitespace_only_transcript(iso, monkeypatch, blank)
         prof.create_profile(
             name="Blank line", ref_audio=None, ref_text=blank,
             instruct="female, calm", language="English", seed=None,
-            personality="", kind="design", vd_states=json.dumps(_VD),
+            personality="", description="", kind="design", vd_states=json.dumps(_VD),
             design_recipe=None, engine=None,
         )
     )

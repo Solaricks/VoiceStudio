@@ -11,6 +11,7 @@ export interface CreateCloneProfileInput {
   refText?: string;
   instruct?: string;
   language?: string;
+  description?: string;
 }
 
 export async function listProfiles({ signal }: { signal?: AbortSignal } = {}): Promise<Profile[]> {
@@ -40,6 +41,7 @@ export async function createCloneProfile(input: CreateCloneProfileInput): Promis
   // the engine will reject on every later synthesis.
   form.append('instruct', input.instruct ? sanitizeInstruct(input.instruct).instruct : '');
   form.append('language', input.language || 'Auto');
+  if (input.description) form.append('description', input.description);
   form.append('kind', 'clone');
   if (input.seed != null) form.append('seed', String(input.seed));
   return apiJson<Profile>('/profiles', { method: 'POST', body: form });
@@ -54,7 +56,7 @@ export interface ReplaceProfileAudioInput {
    * Profile edits saved in the same request as the clip, so a failed
    * replacement leaves the whole profile unchanged.
    */
-  fields?: Partial<Pick<Profile, 'name' | 'instruct' | 'language' | 'personality'>>;
+  fields?: Partial<Pick<Profile, 'name' | 'instruct' | 'language' | 'personality' | 'description'>>;
 }
 
 /**

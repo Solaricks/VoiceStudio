@@ -702,6 +702,35 @@ def test_add_voice_creates_a_clone_profile(client, monkeypatch):
     assert bad.status_code == 422 and bad.json()["detail"]["status"] == "invalid_labels"
 
 
+def _wav() -> bytes:
+    import io
+    import wave
+
+    data = io.BytesIO()
+    with wave.open(data, "wb") as out:
+        out.setnchannels(1)
+        out.setsampwidth(2)
+        out.setframerate(16000)
+        out.writeframes(b"\x01\x00" * 4000)
+    return data.getvalue()
+
+
+def test_add_voice_saves_a_real_profile_without_description(client, tmp_path, monkeypatch):
+    """No stubbing: the route calls the real create_profile without a description."""
+    pr = importlib.import_module("api.routers.profiles")
+    db = importlib.import_module("core.db")
+    monkeypatch.setattr(pr, "VOICES_DIR", str(tmp_path / "voices"))
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "profiles.db"))
+    db.init_db()
+    monkeypatch.setattr(pr.event_bus, "emit", lambda *a: None)
+    res = client.post("/elevenlabs/v1/voices/add", data={"name": "Narrator"},
+                      files=[("files", ("a.wav", _wav(), "audio/wav"))])
+    assert res.status_code == 200, res.text
+    stored = client.get("/profiles").json()
+    assert [p["name"] for p in stored] == ["Narrator"]
+    assert stored[0]["description"] in ("", None)
+
+
 def test_delete_voice_removes_the_profile(client, monkeypatch, profile):
     pr = importlib.import_module("api.routers.profiles")
     deleted = []

@@ -27,6 +27,21 @@ it('does not invent a seed when saving an ordinary recording', async () => {
   expect((mock.json.mock.calls[0][1].body as FormData).has('seed')).toBe(false);
 });
 
+it('sends a description with a new profile and with a replacement clip', async () => {
+  mock.json.mockResolvedValue({});
+  await createCloneProfile({
+    name: 'Saved take',
+    refAudio: new Blob(['audio']),
+    description: 'A warm narrator.',
+  });
+  expect((mock.json.mock.calls[0][1].body as FormData).get('description')).toBe('A warm narrator.');
+  await replaceProfileAudio('v1', {
+    refAudio: new Blob(['audio']),
+    fields: { description: 'Deep and calm.' },
+  });
+  expect((mock.json.mock.calls[1][1].body as FormData).get('description')).toBe('Deep and calm.');
+});
+
 it('updates profile images with the supported method and an encoded identifier', async () => {
   mock.json.mockResolvedValue({ id: 'voice/1' });
   const image = new File(['portrait'], 'portrait.png', { type: 'image/png' });
