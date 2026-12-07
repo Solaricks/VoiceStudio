@@ -692,6 +692,16 @@ def test_asr_engine_id_must_be_the_engine_that_serves(client, monkeypatch):
     assert client.audio.transcriptions.create(model="whisper-large-v3", file=_AUDIO).text == "Hallo Welt"
 
 
+def test_models_list_exposes_each_engines_inline_tags(client, engine):
+    """#19: /v1/models carries the per-engine tag dialect, not just the id."""
+    entry = next(m for m in client.models.list() if m.id == "sdk-contract-engine")
+    caps = entry.model_extra["voicestudio"]["expression_caps"]
+    dialect = caps["inline_tags"]
+    assert dialect["supported"][:5] == ["pause", "slow", "fast", "emphasis", "spell"]
+    assert dialect["unknown"] == "spoken"
+    assert dialect["semantics"]["slow"] == "0.85x segment speed"
+
+
 def test_models_list_only_the_active_asr_engine(client, engine, monkeypatch):
     from services import asr_backend
 

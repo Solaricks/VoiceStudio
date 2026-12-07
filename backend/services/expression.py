@@ -32,6 +32,27 @@ COSYVOICE_INLINE_TAGS: tuple[str, ...] = ("[breath]", "[laughter]")
 
 EmotionControl = Literal["graded", "direction", "none"]
 
+#: Structural tags every engine accepts through the shared longform path.
+#: ``docs/expressive-speech.md`` is the human-readable source of truth.
+STRUCTURAL_INLINE_TAGS: tuple[str, ...] = (
+    "pause",
+    "slow",
+    "fast",
+    "emphasis",
+    "spell",
+)
+
+INLINE_TAG_SEMANTICS: dict[str, str] = {
+    "pause": "requested duration plus line boundary",
+    "slow": "0.85x segment speed",
+    "fast": "1.15x segment speed",
+    "emphasis": "0.92x segment speed plus emphasis flag",
+    "spell": "letter by letter",
+}
+
+#: Unrecognized tags are not stripped; engines read them as words.
+UNKNOWN_INLINE_TAG_BEHAVIOUR = "spoken"
+
 
 def emotion_control(cls) -> EmotionControl:
     """How an engine takes emotion: IndexTTS2's graded controls, a written
@@ -43,12 +64,40 @@ def emotion_control(cls) -> EmotionControl:
     return "none"
 
 
-def expression_caps(cls) -> dict:
-    """Catalogue entry: ``{"emotion": EmotionControl, "tags": [str, ...]}``."""
+def _reaction_tags(cls) -> list[str]:
     tags = getattr(cls, "inline_tags", ())
+    if not isinstance(tags, tuple):
+        return []
+    return [tag for tag in tags if isinstance(tag, str)]
+
+
+def inline_tag_dialect(cls) -> dict:
+    """Machine-readable inline-tag contract for one engine.
+
+    ``supported`` holds bare tag names (``pause``, ``laughter``, ...), not the
+    bracketed spelling, so a client can validate ``[name]`` without parsing the
+    engine's tokenizer. Structural tags are shared by every engine; reaction
+    tags come from the engine's ``inline_tags`` declaration.
+    """
+    reactions = [
+        tag[1:-1] for tag in _reaction_tags(cls)
+        if tag.startswith("[") and tag.endswith("]") and len(tag) > 2
+    ]
+    supported = list(STRUCTURAL_INLINE_TAGS)
+    supported += [name for name in reactions if name not in supported]
+    return {
+        "supported": supported,
+        "unknown": UNKNOWN_INLINE_TAG_BEHAVIOUR,
+        "semantics": dict(INLINE_TAG_SEMANTICS),
+    }
+
+
+def expression_caps(cls) -> dict:
+    """Catalogue entry: emotion mechanism, reaction tags and tag dialect."""
     return {
         "emotion": emotion_control(cls),
-        "tags": [tag for tag in tags if isinstance(tag, str)] if isinstance(tags, tuple) else [],
+        "tags": _reaction_tags(cls),
+        "inline_tags": inline_tag_dialect(cls),
     }
 
 

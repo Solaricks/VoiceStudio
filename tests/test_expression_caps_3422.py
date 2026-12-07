@@ -37,17 +37,34 @@ def test_catalogue_reports_each_engines_mechanism():
     """Each engine kind reports the mechanism its UI panel is built from."""
     _, entries = _registry()
     expression = importlib.import_module("services.expression")
-    assert entries["omnivoice"]["expression_caps"] == {
-        "emotion": "none",
-        "tags": list(expression.OMNIVOICE_INLINE_TAGS),
-    }
-    assert entries["indextts2"]["expression_caps"] == {"emotion": "graded", "tags": []}
-    assert entries["cosyvoice"]["expression_caps"] == {
-        "emotion": "direction",
-        "tags": ["[breath]", "[laughter]"],
-    }
-    assert entries["voxcpm2"]["expression_caps"] == {"emotion": "direction", "tags": []}
-    assert entries["kittentts"]["expression_caps"] == {"emotion": "none", "tags": []}
+    omni = entries["omnivoice"]["expression_caps"]
+    assert omni["emotion"] == "none"
+    assert omni["tags"] == list(expression.OMNIVOICE_INLINE_TAGS)
+    assert entries["indextts2"]["expression_caps"]["emotion"] == "graded"
+    assert entries["indextts2"]["expression_caps"]["tags"] == []
+    cosy = entries["cosyvoice"]["expression_caps"]
+    assert cosy["emotion"] == "direction"
+    assert cosy["tags"] == ["[breath]", "[laughter]"]
+    assert entries["voxcpm2"]["expression_caps"]["emotion"] == "direction"
+    assert entries["voxcpm2"]["expression_caps"]["tags"] == []
+    assert entries["kittentts"]["expression_caps"]["emotion"] == "none"
+    assert entries["kittentts"]["expression_caps"]["tags"] == []
+
+
+def test_inline_tag_dialect_is_machine_readable():
+    """#19: clients get the structural + reaction tags and the unknown policy."""
+    _, entries = _registry()
+    expression = importlib.import_module("services.expression")
+    omni = entries["omnivoice"]["expression_caps"]["inline_tags"]
+    assert omni["supported"][:5] == list(expression.STRUCTURAL_INLINE_TAGS)
+    assert "laughter" in omni["supported"]
+    assert omni["supported"].count("laughter") == 1
+    assert omni["unknown"] == "spoken"
+    assert omni["semantics"]["slow"] == "0.85x segment speed"
+
+    kit = entries["kittentts"]["expression_caps"]["inline_tags"]
+    assert kit["supported"] == list(expression.STRUCTURAL_INLINE_TAGS)
+    assert kit["unknown"] == "spoken"
 
 
 def test_every_entry_has_a_well_formed_capability():
@@ -57,6 +74,10 @@ def test_every_entry_has_a_well_formed_capability():
         caps = entry["expression_caps"]
         assert caps["emotion"] in {"graded", "direction", "none"}, bid
         assert all(re.fullmatch(r"\[[a-z-]+\]", tag) for tag in caps["tags"]), bid
+        dialect = caps["inline_tags"]
+        assert dialect["supported"][:5] == ["pause", "slow", "fast", "emphasis", "spell"], bid
+        assert dialect["unknown"] == "spoken", bid
+        assert all(re.fullmatch(r"[a-z-]+", name) for name in dialect["supported"]), bid
 
 
 def test_sidecar_twins_declare_the_same_capabilities():

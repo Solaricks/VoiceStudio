@@ -4538,7 +4538,10 @@ def list_backends(*, include_hidden: bool = False) -> list[dict]:
           "instruct_vocabulary": "tags" | "freeform",  # how ``instruct`` is read: closed OmniVoice
                                                     #   attribute list vs text used as written
           "expression_caps": {"emotion": "graded" | "direction" | "none",
-                              "tags": list[str]},   # inline reaction tags it renders (#3422)
+                              "tags": list[str],    # inline reaction tags it renders (#3422)
+                              "inline_tags": {      # machine-readable dialect (#19)
+                                  "supported": list[str], "unknown": "spoken",
+                                  "semantics": dict[str, str]}},
           "supports_voice_design": Optional[bool],  # False = needs a reference clip;
                                                     #   None = undeclared (design allowed)
           "preset_voices":  list[str],              # built-in voice ids a request may pick (``voice``); [] = none

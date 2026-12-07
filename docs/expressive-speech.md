@@ -65,6 +65,13 @@ Clients read the same answer from `GET /engines/tts`: each engine carries
 `instruct` steers a cloned voice: CosyVoice 3, VoxCPM2) or `none`, and `tags`
 lists the reaction tags its tokenizer renders.
 
+`expression_caps.inline_tags` is the machine-readable dialect: `supported`
+lists bare tag names (`pause`, `slow`, `fast`, `emphasis`, `spell`, plus the
+engine's reactions), `unknown` is `spoken` because unrecognized tags are not
+stripped, and `semantics` documents the structural tags. `GET /v1/models`
+carries the same block under `voicestudio.expression_caps` for OpenAI-compatible
+clients.
+
 ### Every engine
 
 - **`[pause Nms]` markers** — `[pause]` (350 ms default), `[pause 500ms]`,
