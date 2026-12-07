@@ -75,7 +75,7 @@ def test_docker_hub_keeps_its_existing_coordinate():
 
 
 def test_active_templates_use_the_canonical_public_path():
-    canonical = "ghcr.io/debpalash/voicestudio"
+    canonical = "ghcr.io/solaricks/voicestudio"
     for rel in (
         "deploy/docker-compose.yml",
         "docs/integration-directory.md",
