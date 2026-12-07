@@ -1631,14 +1631,25 @@ async def create_translation(
 # ── Models: GET /v1/models ──────────────────────────────────────────────────
 
 
-def _model_entry(model_id: str, kind: str, alias: bool) -> dict:
+def _model_entry(
+    model_id: str,
+    kind: str,
+    alias: bool,
+    *,
+    expression_caps: Optional[dict] = None,
+) -> dict:
+    extra: dict = {"kind": kind, "alias_for_active_engine": alias}
+    # Per-engine inline-tag dialect (#19): clients discover which [tags] an
+    # engine renders instead of hardcoding a list or hearing them as words.
+    if expression_caps is not None:
+        extra["expression_caps"] = expression_caps
     return {
         "id": model_id,
         "object": "model",
         "created": 0,
         "owned_by": "voicestudio",
         # VoiceStudio extension: what the id does here.
-        "voicestudio": {"kind": kind, "alias_for_active_engine": alias},
+        "voicestudio": extra,
     }
 
 
@@ -1654,7 +1665,10 @@ def _model_list() -> list[dict]:
         for b in list_backends():
             if b.get("available") and b.get("id") not in seen:
                 seen.add(b["id"])
-                data.append(_model_entry(b["id"], "tts", False))
+                data.append(_model_entry(
+                    b["id"], "tts", False,
+                    expression_caps=b.get("expression_caps"),
+                ))
     except Exception:
         logger.warning("Could not list TTS engines for /v1/models", exc_info=True)
     try:
