@@ -22,7 +22,7 @@ VoiceStudio now lives at [github.com/Solaricks/VoiceStudio](https://github.com/S
 
 ### Changed
 
-- Updates, downloads, install scripts, bug reports and Docker images now come from Solaricks/VoiceStudio (#7)
+- Updates, downloads, install scripts, bug reports and Docker images now come from Solaricks/VoiceStudio (#8)
 - Retrying a failed agent translation resumes at the first unfinished line instead of starting over (#4674)
 - Translating with an agent now shows real progress: long scripts are sent in batches, so the dock counts the lines done, estimates the time left and marks each line as done, in progress or waiting (#4674)
 - Dubbing panels are divided by a clear band, the cast sits above setup in every layout, and each speaker is a plain row with readable line and speaking totals (#4674)
