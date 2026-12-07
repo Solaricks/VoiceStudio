@@ -583,6 +583,7 @@
     "starting_recording": "正在启动…",
     "unsupported_audio": "请选择支持的音频文件：WAV、MP3、M4A、FLAC、OGG、AAC 或 WebM。",
     "style": "风格",
+    "description": "描述",
     "profile_name": "配置名称",
     "save": "保存",
     "cancel": "取消",

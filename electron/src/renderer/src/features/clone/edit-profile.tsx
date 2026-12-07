@@ -51,6 +51,7 @@ export function EditProfile({ profile, onDone }: { profile: Profile; onDone: () 
     language: profile.language || 'Auto',
     ref_text: profile.ref_text ?? '',
     instruct: profile.instruct ?? '',
+    description: profile.description ?? '',
   });
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
@@ -265,6 +266,20 @@ export function EditProfile({ profile, onDone }: { profile: Profile; onDone: () 
           disabled={unavailable}
           required
           onChange={(event) => setDraft((previous) => ({ ...previous, name: event.target.value }))}
+        />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor={`${prefix}-description`}>{t('clone.description')}</Label>
+        <Textarea
+          id={`${prefix}-description`}
+          rows={2}
+          maxLength={2000}
+          value={draft.description}
+          disabled={unavailable}
+          className="resize-y"
+          onChange={(event) =>
+            setDraft((previous) => ({ ...previous, description: event.target.value }))
+          }
         />
       </div>
       {(['ref_text', 'instruct'] as const).map((field) => (

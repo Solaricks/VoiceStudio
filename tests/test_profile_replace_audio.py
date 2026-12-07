@@ -456,6 +456,62 @@ def test_profile_edits_save_with_the_clip(env):
     )
 
 
+def test_description_saves_with_the_clip_in_one_request(env):
+    client, _profiles, _db, _voices, created, _transcribed, _events = env
+    response = client.put(
+        f"/profiles/{created['id']}/audio",
+        data={"description": "  A warm narrator.  "},
+        files={"ref_audio": ("new.wav", wav_bytes(6000), "audio/wav")},
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["description"] == "A warm narrator."
+    assert client.get(f"/profiles/{created['id']}").json()["description"] == "A warm narrator."
+
+
+def test_replacement_without_description_keeps_it_and_empty_clears_it(env):
+    client, _profiles, _db, _voices, created, _transcribed, _events = env
+    client.put(f"/profiles/{created['id']}", json={"description": "keep me"})
+    kept = client.put(
+        f"/profiles/{created['id']}/audio",
+        files={"ref_audio": ("new.wav", wav_bytes(6000), "audio/wav")},
+    )
+    assert kept.json()["description"] == "keep me"
+    cleared = client.put(
+        f"/profiles/{created['id']}/audio",
+        data={"description": ""},
+        files={"ref_audio": ("newer.wav", wav_bytes(7000), "audio/wav")},
+    )
+    assert cleared.json()["description"] == ""
+
+
+def test_failed_replacement_leaves_description_unsaved(env, monkeypatch):
+    client, profiles, _db, _voices, created, _transcribed, _events = env
+    client.put(f"/profiles/{created['id']}", json={"description": "before"})
+
+    async def no_audio(_path):
+        return False
+
+    monkeypatch.setattr(profiles, "_ffmpeg_decodes", no_audio)
+    response = client.put(
+        f"/profiles/{created['id']}/audio",
+        data={"description": "after"},
+        files={"ref_audio": ("new.webm", WEBM_JUNK, "audio/webm")},
+    )
+    assert response.status_code == 422
+    assert client.get(f"/profiles/{created['id']}").json()["description"] == "before"
+
+
+def test_replacement_description_is_cleaned_like_every_other_route(env):
+    client, _profiles, _db, _voices, created, _transcribed, _events = env
+    response = client.put(
+        f"/profiles/{created['id']}/audio",
+        data={"description": "x" * 2500},
+        files={"ref_audio": ("new.wav", wav_bytes(6000), "audio/wav")},
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["description"] == "x" * 2000
+
+
 def test_failed_replacement_leaves_profile_edits_unsaved(env, monkeypatch):
     client, profiles, _db, _voices, created, _transcribed, _events = env
 

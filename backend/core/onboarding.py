@@ -41,16 +41,20 @@ _DEMO_DESCRIPTION = (
 def _backfill_demo_metadata(conn):
     """v0.2.x → v0.3.0 upgrade: a user who already had demo0001 seeded
     before the alembic migration ran will have description='' and
-    is_demo=0 on that row. Backfill on every boot — cheap, idempotent."""
+    is_demo=0 on that row. Backfill on every boot — cheap, idempotent.
+    A description the user has already written is never overwritten; only an
+    empty one is filled."""
     try:
         conn.execute(
-            "UPDATE voice_profiles SET description=?, is_demo=1, ref_text=? "
-            "WHERE id=? AND (is_demo=0 OR description!=? OR ref_text!=?)",
+            "UPDATE voice_profiles SET "
+            "description=CASE WHEN COALESCE(description, '')='' THEN ? "
+            "ELSE description END, is_demo=1, ref_text=? "
+            "WHERE id=? AND (is_demo=0 OR COALESCE(description, '')='' "
+            "OR ref_text!=?)",
             (
                 _DEMO_DESCRIPTION,
                 DEMO_REF_TEXT,
                 DEMO_PROFILE_ID,
-                _DEMO_DESCRIPTION,
                 DEMO_REF_TEXT,
             ),
         )

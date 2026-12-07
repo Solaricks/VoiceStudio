@@ -90,7 +90,7 @@ export function SavedVoices({
       (profile) =>
         (kind === 'all' || profile.kind === kind) &&
         (!normalized ||
-          `${profile.name} ${profile.instruct ?? ''} ${profile.ref_text ?? ''}`
+          `${profile.name} ${profile.description ?? ''} ${profile.instruct ?? ''} ${profile.ref_text ?? ''}`
             .toLocaleLowerCase()
             .includes(normalized)),
     );
@@ -284,7 +284,12 @@ export function SavedVoices({
                 <button
                   type="button"
                   className="absolute inset-0 z-0 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  title={profile.name + ' · ' + formatRelative(profile.created_at, i18n.language)}
+                  title={
+                    profile.name +
+                    (profile.description ? ' — ' + profile.description : '') +
+                    ' · ' +
+                    formatRelative(profile.created_at, i18n.language)
+                  }
                   aria-label={profile.name}
                   aria-pressed={active}
                   onClick={() => void select(profile)}
@@ -310,7 +315,9 @@ export function SavedVoices({
                   </p>
                   {library && (
                     <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                      {formatRelative(profile.created_at, i18n.language)}
+                      {profile.description
+                        ? `${profile.description} · ${formatRelative(profile.created_at, i18n.language)}`
+                        : formatRelative(profile.created_at, i18n.language)}
                     </p>
                   )}
                 </div>

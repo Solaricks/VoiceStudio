@@ -512,6 +512,7 @@
     "transcript": "Transcrición",
     "transcript_hint": "O que di o clip de referencia. Déixao baleiro para que o motor escoite.",
     "style": "Estilo",
+    "description": "Descrición",
     "style_placeholder": "p.ex. murmurar",
     "optional": "(Opcional)",
     "save_as_profile": "Gardar como perfil de voz",

@@ -511,6 +511,7 @@
     "optional_details": "Optional details",
     "transcript": "Transcript",
     "transcript_hint": "What the reference clip says. Leave empty to let the engine listen.",
+    "description": "Description",
     "style": "Style",
     "style_placeholder": "e.g. whisper",
     "optional": "(Optional)",

@@ -1280,8 +1280,8 @@ async def add_voice(
     language = _label_language(labels)
     profile = await create_profile(
         name=name, ref_audio=files[0], ref_text="", instruct="", language=language,
-        seed=None, personality="", kind="clone", vd_states=None, design_recipe=None,
-        engine=None, image=None,
+        seed=None, personality="", description="", kind="clone", vd_states=None,
+        design_recipe=None, engine=None, image=None,
     )
     return {"voice_id": profile["id"], "requires_verification": False}
 

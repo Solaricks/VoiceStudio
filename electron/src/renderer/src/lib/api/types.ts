@@ -23,6 +23,8 @@ export interface Profile {
   language: string | null;
   seed: number | null;
   personality: string | null;
+  /** Free-text voice description shown in the library; never steers synthesis. */
+  description?: string | null;
   vd_states: string | null;
   /** Complete native Voice Design prompt, explicit picks and authoring engine. */
   design_recipe?: string | null;

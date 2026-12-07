@@ -145,7 +145,7 @@ def test_existing_demo_profile_receives_the_latest_bundled_voice(tmp_path, monke
     conn.execute(_table_sql())
     conn.execute(
         "INSERT INTO voice_profiles (id, name, is_demo, description, ref_text) "
-        "VALUES (?, ?, 1, 'old neutral description', ?)",
+        "VALUES (?, ?, 1, '', ?)",
         (
             onboarding.DEMO_PROFILE_ID,
             onboarding.DEMO_PROFILE_NAME,
@@ -176,6 +176,32 @@ def test_existing_demo_profile_receives_the_latest_bundled_voice(tmp_path, monke
     ).fetchone()[0]
     conn.close()
     assert description == onboarding._DEMO_DESCRIPTION
+
+
+def test_demo_backfill_never_overwrites_a_description_the_user_wrote(tmp_path, monkeypatch):
+    db_path = str(tmp_path / "ob.db")
+    conn = sqlite3.connect(db_path)
+    conn.execute(_table_sql())
+    conn.execute(
+        "INSERT INTO voice_profiles (id, name, is_demo, description, ref_text) "
+        "VALUES (?, ?, 1, 'My own words', 'stale transcript')",
+        (onboarding.DEMO_PROFILE_ID, onboarding.DEMO_PROFILE_NAME),
+    )
+    conn.commit()
+    conn.close()
+    monkeypatch.setattr(onboarding, "get_db", lambda: sqlite3.connect(db_path))
+    monkeypatch.setattr(onboarding, "_DEMO_AUDIO", str(tmp_path / "missing.wav"))
+
+    onboarding.seed_sample_project()
+
+    conn = sqlite3.connect(db_path)
+    description, ref_text = conn.execute(
+        "SELECT description, ref_text FROM voice_profiles WHERE id=?",
+        (onboarding.DEMO_PROFILE_ID,),
+    ).fetchone()
+    conn.close()
+    assert description == "My own words"
+    assert ref_text == onboarding.DEMO_REF_TEXT
 
 
 def test_demo_keeps_a_user_rename_but_drops_the_old_default_name(tmp_path, monkeypatch):

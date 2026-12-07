@@ -61,6 +61,7 @@ const base = {
   audio_url: '/profiles/v1/audio?v=1',
   ref_text: 'old words',
   instruct: '',
+  description: 'A warm narrator.',
   language: 'Auto',
   created_at: 1,
   is_locked: 1,
@@ -112,9 +113,33 @@ it('saves a replacement clip back to the same profile with a fresh transcript', 
       id: 'v1',
       refAudioName: 'better.wav',
       refText: '',
-      fields: { name: 'Scarlet', language: 'Auto', instruct: '' },
+      fields: {
+        name: 'Scarlet',
+        language: 'Auto',
+        instruct: '',
+        description: 'A warm narrator.',
+      },
     }),
   );
+});
+
+it('sends an edited description in the same request as the replacement clip', async () => {
+  mock.replace.mockResolvedValue({ ...base, description: 'Deep and calm.' });
+  const onDone = renderEditor();
+
+  fireEvent.change(screen.getByLabelText('clone.description'), {
+    target: { value: 'Deep and calm.' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: /clone.replace_reference/ }));
+  fireEvent.click(screen.getByText('pick-clip'));
+  fireEvent.submit(screen.getByRole('button', { name: 'clone.save' }).closest('form')!);
+
+  await waitFor(() => expect(onDone).toHaveBeenCalledOnce());
+  expect(mock.replace).toHaveBeenCalledWith(
+    expect.objectContaining({ fields: expect.objectContaining({ description: 'Deep and calm.' }) }),
+  );
+  // No second request that could fail after the clip is already replaced.
+  expect(mock.json).not.toHaveBeenCalled();
 });
 
 it('restores transcript edits made before a replacement is discarded', () => {
