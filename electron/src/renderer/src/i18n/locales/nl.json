@@ -4536,8 +4536,6 @@
     "activeCount": "Lopende downloads: {{count}}"
   },
   "disabledReason": {
-    "files_required": "Voeg eerst minstens één video toe.",
-    "languages_required": "Kies minstens één doeltaal.",
     "language_required": "Kies eerst een doeltaal.",
     "translation_not_ready": "Stel eerst een vertaalengine in.",
     "recovery_pending": "Hervat of annuleer eerst de onderbroken stap.",
@@ -4733,6 +4731,8 @@
     "moved": "{{panel}} verplaatst",
     "resize": "Panelen schalen",
     "layout": "Indeling",
+    "layout_edit": "Bewerken",
+    "layout_timeline": "Tijdlijn eerst",
     "layout_auto": "Zoals de video",
     "layout_landscape": "Breed beeld",
     "layout_portrait": "Hoog beeld",

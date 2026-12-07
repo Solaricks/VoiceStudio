@@ -4536,8 +4536,6 @@
     "activeCount": "Pågående nedladdningar: {{count}}"
   },
   "disabledReason": {
-    "files_required": "Lägg först till minst en video.",
-    "languages_required": "Välj minst ett målspråk.",
     "language_required": "Välj ett målspråk först.",
     "translation_not_ready": "Konfigurera en översättningsmotor först.",
     "recovery_pending": "Återuppta eller avbryt det avbrutna steget först.",
@@ -4733,6 +4731,8 @@
     "moved": "{{panel}} flyttad",
     "resize": "Ändra storlek på paneler",
     "layout": "Layout",
+    "layout_edit": "Redigering",
+    "layout_timeline": "Tidslinjen först",
     "layout_auto": "Som videon",
     "layout_landscape": "Bred bild",
     "layout_portrait": "Hög bild",

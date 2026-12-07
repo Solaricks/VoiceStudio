@@ -4536,8 +4536,6 @@
     "activeCount": "進行中のダウンロード: {{count}}"
   },
   "disabledReason": {
-    "files_required": "まず動画を 1 本以上追加してください。",
-    "languages_required": "翻訳先の言語を 1 つ以上選んでください。",
     "language_required": "まず翻訳先の言語を選んでください。",
     "translation_not_ready": "まず翻訳エンジンを設定してください。",
     "recovery_pending": "まず中断した手順を再開するか取り消してください。",
@@ -4733,6 +4731,8 @@
     "moved": "{{panel}} を移動しました",
     "resize": "パネルのサイズを変更",
     "layout": "レイアウト",
+    "layout_edit": "編集",
+    "layout_timeline": "タイムライン優先",
     "layout_auto": "動画に合わせる",
     "layout_landscape": "横長の映像",
     "layout_portrait": "縦長の映像",

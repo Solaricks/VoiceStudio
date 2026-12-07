@@ -4538,8 +4538,6 @@
     "activeCount": "Download in corso: {{count}}"
   },
   "disabledReason": {
-    "files_required": "Aggiungi prima almeno un video.",
-    "languages_required": "Scegli almeno una lingua di destinazione.",
     "language_required": "Scegli prima una lingua di destinazione.",
     "translation_not_ready": "Configura prima un motore di traduzione.",
     "recovery_pending": "Riprendi o annulla prima il passaggio interrotto.",
@@ -4735,6 +4733,8 @@
     "moved": "{{panel}} spostato",
     "resize": "Ridimensiona i pannelli",
     "layout": "Disposizione",
+    "layout_edit": "Montaggio",
+    "layout_timeline": "Prima la timeline",
     "layout_auto": "Come il video",
     "layout_landscape": "Immagine larga",
     "layout_portrait": "Immagine verticale",

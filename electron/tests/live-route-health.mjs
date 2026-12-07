@@ -11,7 +11,6 @@ const routes = [
   '/personas',
   '/stories',
   '/dub',
-  '/batch',
   '/gallery',
   '/transcriptions',
   '/calls',

@@ -41,6 +41,7 @@ _ALLOWED_PREFIXES = {
 _ALLOWED_FILES = {
     "mobile/contract/tts/zipvoice-lexicon.txt": "Pinned multilingual pronunciation data, not UI copy.",
     "electron/src/main/blank-window-guard.ts": "Matches localized window text.",
+    "electron/src/renderer/src/features/longform/character-voices.ts": "Recognises Japanese and Chinese quotation marks when splitting dialogue from narration.",
     "README.md": "Presents translated project copy.",
     "docs/data_preparation.md": "Includes multilingual data examples.",
     "docs/voice-design.md": "Documents multilingual voice prompts.",

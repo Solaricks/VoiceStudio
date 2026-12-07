@@ -20,6 +20,7 @@ import {
   HistoryIcon,
   PencilIcon,
   SearchIcon,
+  XIcon,
 } from 'lucide-react';
 import { isMac } from '@/components/bridge';
 import { cn } from '@/lib/utils';
@@ -38,6 +39,10 @@ import { DEMO_PROFILE_ID, useCloneDemo } from '@/hooks/use-clone-demo';
 import { runRendererTask } from '@/lib/global-error-recovery';
 import { SynthesisDock } from '@/components/synthesis-dock';
 import { isSynthesizeShortcut } from './synthesize-shortcut';
+import { CloneDock, CloneLayoutMenu, CLONE_DOCK_QUERY } from './clone-dock';
+import { DubPanelHeader } from '@/features/dub/dub-panel-header';
+import { useMediaQuery } from '@/hooks/use-media-query';
+import { useLatestOutput } from '@/lib/store/output';
 
 const DEMO_PROMPTED_KEY = 'omnivoice.demoClonePrompted';
 
@@ -77,6 +82,9 @@ export function ClonePage() {
   const savingUpload =
     !selectedId && Boolean(reference.file) && reference.file !== skippedFile && !changingVoice;
   const choosingVoice = !hasVoice || changingVoice;
+  // With a voice chosen and room for it, the composer is a dock of panels to arrange.
+  const docked = useMediaQuery(CLONE_DOCK_QUERY) && !choosingVoice && !savingUpload;
+  const latest = useLatestOutput();
 
   useEffect(() => {
     if (selectedId !== DEMO_PROFILE_ID) {
@@ -122,6 +130,34 @@ export function ClonePage() {
       ready: hasVoice,
     };
   }, [hasVoice, selectedId, reference.file]);
+  const voiceButton = (
+    <Button
+      variant="ghost"
+      aria-description={t('cloneFlow.change_voice')}
+      className="h-12 min-w-0 justify-start gap-2.5 px-0 hover:bg-transparent"
+      onClick={() => {
+        openTake(null);
+        setChangingVoice(true);
+        setPanel(null);
+      }}
+    >
+      <ProfileAvatar name={selectedVoice?.name ?? ''} imageUrl={selectedVoice?.image_url} />
+      <span className="shrink-0 font-normal text-muted-foreground">
+        {t('clone.voice_kicker')} <span aria-hidden="true">·</span>
+      </span>
+      <span className="max-w-60 truncate font-semibold">
+        {selectedVoice?.name ?? t('cloneFlow.voice_sample')}
+      </span>
+      <ChevronDownIcon className="text-muted-foreground" />
+    </Button>
+  );
+  const scriptPanel = (
+    <ScriptPanel
+      voiceName={selectedVoice?.name}
+      coachmark={showDemoCoachmark ? t('demo.clone_coachmark') : undefined}
+      onUserEdit={() => setShowDemoCoachmark(false)}
+    />
+  );
   const wasGenerating = useRef(false);
   if (isGenerating) wasGenerating.current = true;
 
@@ -161,7 +197,7 @@ export function ClonePage() {
               '@container/clone-header workspace-titlebar flex shrink-0 items-center justify-between gap-3 px-5',
               !editingProfile &&
                 !selectedTake &&
-                (!panel || choosingVoice) &&
+                (!panel || choosingVoice || docked) &&
                 !isMac() &&
                 'native-controls-right',
             )}
@@ -189,6 +225,7 @@ export function ClonePage() {
                 <CaptionsIcon data-icon="inline-start" />
                 <span className="@max-lg/clone-header:sr-only">{t('dub.import_srt')}</span>
               </Link>
+              {docked && <CloneLayoutMenu />}
               <Button
                 variant="ghost"
                 size="sm"
@@ -203,82 +240,130 @@ export function ClonePage() {
               </Button>
             </div>
           </header>
-          <div className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col gap-5 overflow-y-auto px-6 pt-6 pb-4">
-            {/* With the composer on screen, its primary action is the setup instead. */}
-            {(choosingVoice || savingUpload || demo) && !isGenerating && (
-              <EngineSetupNotice setup={setup} />
-            )}
-            {choosingVoice ? (
-              <VoiceSetup
-                onChosen={finishChoice}
-                onBack={
-                  hasVoice
-                    ? finishChoice
-                    : () => runRendererTask('Leave voice selection', () => navigate({ to: '/' }))
-                }
-              />
-            ) : savingUpload && reference.file ? (
-              <div className="w-full space-y-5">
-                <SaveProfileForm
-                  key={reference.file.name + reference.file.lastModified}
-                  file={reference.file}
-                  transcribing={transcription.state === 'busy'}
-                  onDone={() => {
-                    setSkippedFile(reference.file);
-                    finishChoice();
-                  }}
-                />
-                <ReferencePanel hideSave transcription={transcription} />
-              </div>
-            ) : (
-              <>
-                <div className="flex items-center justify-between gap-3">
-                  <Button
-                    variant="ghost"
-                    aria-description={t('cloneFlow.change_voice')}
-                    className="h-12 min-w-0 justify-start gap-2.5 px-0 hover:bg-transparent"
-                    onClick={() => {
-                      openTake(null);
-                      setChangingVoice(true);
-                      setPanel(null);
-                    }}
+          {docked ? (
+            <CloneDock
+              script={
+                <section aria-label={t('clone.script')} className="flex h-full min-h-0 flex-col">
+                  <header
+                    data-dock-handle=""
+                    className="flex min-h-10 shrink-0 items-center gap-2 border-b border-border bg-card/50 px-3 py-1 [&>button]:h-9"
                   >
-                    <ProfileAvatar
-                      name={selectedVoice?.name ?? ''}
-                      imageUrl={selectedVoice?.image_url}
-                    />
-                    <span className="shrink-0 font-normal text-muted-foreground">
-                      {t('clone.voice_kicker')} <span aria-hidden="true">·</span>
-                    </span>
-                    <span className="max-w-60 truncate font-semibold">
-                      {selectedVoice?.name ?? t('cloneFlow.voice_sample')}
-                    </span>
-                    <ChevronDownIcon className="text-muted-foreground" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="font-normal text-muted-foreground hover:text-foreground"
-                    aria-expanded={panel === 'voice'}
-                    onClick={() => {
-                      openTake(null);
-                      setWorkspace({ editingProfileId: null });
-                      setPanel(panel === 'voice' ? null : 'voice');
-                    }}
+                    {voiceButton}
+                  </header>
+                  <div className="studio-scrollbar flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 pt-5 pb-2">
+                    {demo && !isGenerating && <EngineSetupNotice setup={setup} />}
+                    {scriptPanel}
+                  </div>
+                  <SynthesisDock output={null}>
+                    <ActionBar setup={setup} />
+                  </SynthesisDock>
+                </section>
+              }
+              sample={
+                <section
+                  aria-label={t('cloneFlow.voice_sample')}
+                  className="flex h-full min-h-0 flex-col"
+                >
+                  <DubPanelHeader icon={AudioLinesIcon} title={t('cloneFlow.voice_sample')} />
+                  <div className="studio-scrollbar min-h-0 flex-1 overflow-y-auto p-4 text-[13px] [container-type:inline-size]">
+                    <ReferencePanel transcription={transcription} />
+                  </div>
+                </section>
+              }
+              output={
+                // The latest take names its own region, so this wrapper stays unnamed.
+                <div className="flex h-full min-h-0 flex-col">
+                  <DubPanelHeader
+                    icon={selectedTake ? HistoryIcon : AudioLinesIcon}
+                    title={t(selectedTake ? 'clone.history_title' : 'clone.output_title')}
                   >
-                    <AudioLinesIcon />
-                    {t('cloneFlow.voice_sample')}
-                  </Button>
+                    {selectedTake && (
+                      <Button
+                        variant="ghost"
+                        size="icon-xs"
+                        aria-label={t('common.close')}
+                        title={t('common.close')}
+                        onClick={() => openTake(null)}
+                      >
+                        <XIcon />
+                      </Button>
+                    )}
+                  </DubPanelHeader>
+                  <div className="studio-scrollbar min-h-0 flex-1 overflow-y-auto text-[13px] [container-type:inline-size] [&>section]:border-b-0">
+                    {selectedTake ? (
+                      <div className="p-4">
+                        <TakeDetails item={selectedTake} />
+                      </div>
+                    ) : latest.result && latest.objectUrl ? (
+                      <OutputPanel />
+                    ) : (
+                      <p className="p-4 text-sm leading-6 text-muted-foreground">
+                        {t('clone.output_empty')}
+                      </p>
+                    )}
+                  </div>
                 </div>
-                <ScriptPanel
-                  voiceName={selectedVoice?.name}
-                  coachmark={showDemoCoachmark ? t('demo.clone_coachmark') : undefined}
-                  onUserEdit={() => setShowDemoCoachmark(false)}
+              }
+            />
+          ) : (
+            <div
+              className={cn(
+                'mx-auto flex min-h-0 w-full flex-1 flex-col gap-5 overflow-y-auto px-6 pt-6 pb-4',
+                // Choosing a voice uses the window's width; writing keeps a readable measure.
+                choosingVoice ? 'max-w-6xl' : 'max-w-4xl',
+              )}
+            >
+              {/* With the composer on screen, its primary action is the setup instead. */}
+              {(choosingVoice || savingUpload || demo) && !isGenerating && (
+                <EngineSetupNotice setup={setup} />
+              )}
+              {choosingVoice ? (
+                <VoiceSetup
+                  onChosen={finishChoice}
+                  onBack={
+                    hasVoice
+                      ? finishChoice
+                      : () => runRendererTask('Leave voice selection', () => navigate({ to: '/' }))
+                  }
                 />
-              </>
-            )}
-          </div>
-          {((!choosingVoice && !savingUpload) || isGenerating) && (
+              ) : savingUpload && reference.file ? (
+                <div className="w-full space-y-5">
+                  <SaveProfileForm
+                    key={reference.file.name + reference.file.lastModified}
+                    file={reference.file}
+                    transcribing={transcription.state === 'busy'}
+                    onDone={() => {
+                      setSkippedFile(reference.file);
+                      finishChoice();
+                    }}
+                  />
+                  <ReferencePanel hideSave transcription={transcription} />
+                </div>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between gap-3">
+                    {voiceButton}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="font-normal text-muted-foreground hover:text-foreground"
+                      aria-expanded={panel === 'voice'}
+                      onClick={() => {
+                        openTake(null);
+                        setWorkspace({ editingProfileId: null });
+                        setPanel(panel === 'voice' ? null : 'voice');
+                      }}
+                    >
+                      <AudioLinesIcon />
+                      {t('cloneFlow.voice_sample')}
+                    </Button>
+                  </div>
+                  {scriptPanel}
+                </>
+              )}
+            </div>
+          )}
+          {!docked && ((!choosingVoice && !savingUpload) || isGenerating) && (
             <SynthesisDock output={<OutputPanel />}>
               <ActionBar setup={setup} />
             </SynthesisDock>
@@ -298,7 +383,7 @@ export function ClonePage() {
             />
           </WorkspacePane>
         )}
-        {!editingProfile && selectedTake && (
+        {!editingProfile && !docked && selectedTake && (
           <WorkspacePane
             title={t('clone.history_title')}
             icon={HistoryIcon}
@@ -307,7 +392,7 @@ export function ClonePage() {
             <TakeDetails item={selectedTake} />
           </WorkspacePane>
         )}
-        {!editingProfile && panel && !choosingVoice && !savingUpload && (
+        {!editingProfile && !docked && panel && !choosingVoice && !savingUpload && (
           <WorkspacePane
             collapsible
             title={t('cloneFlow.voice_sample')}

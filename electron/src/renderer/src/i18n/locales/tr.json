@@ -4536,8 +4536,6 @@
     "activeCount": "Süren indirmeler: {{count}}"
   },
   "disabledReason": {
-    "files_required": "Önce en az bir video ekleyin.",
-    "languages_required": "En az bir hedef dil seçin.",
     "language_required": "Önce bir hedef dil seçin.",
     "translation_not_ready": "Önce bir çeviri motoru kurun.",
     "recovery_pending": "Önce yarıda kalan adımı sürdürün veya iptal edin.",
@@ -4733,6 +4731,8 @@
     "moved": "{{panel}} taşındı",
     "resize": "Panelleri yeniden boyutlandır",
     "layout": "Yerleşim",
+    "layout_edit": "Düzenleme",
+    "layout_timeline": "Önce zaman çizelgesi",
     "layout_auto": "Videoya göre",
     "layout_landscape": "Geniş görüntü",
     "layout_portrait": "Dikey görüntü",

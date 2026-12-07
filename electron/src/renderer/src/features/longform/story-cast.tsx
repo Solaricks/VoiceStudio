@@ -15,9 +15,11 @@ interface Props {
   profiles: { id: string; name: string }[];
   disabled: boolean;
   onChange: (patch: Partial<Draft>) => void;
+  /** The body alone, for a docked panel that brings its own header. */
+  bare?: boolean;
 }
 
-export function StoryCast({ draft, profiles, disabled, onChange }: Props) {
+export function StoryCast({ draft, profiles, disabled, onChange, bare }: Props) {
   const { t } = useTranslation();
   const traits = useTraits();
   // Voice picks can land a moment after they are made (a gallery voice is saved
@@ -26,12 +28,8 @@ export function StoryCast({ draft, profiles, disabled, onChange }: Props) {
   useLayoutEffect(() => {
     latest.current = draft;
   });
-  return (
-    <SettingsSection
-      title={t('stories.cast')}
-      icon={UsersIcon}
-      meta={draft.cast.length || undefined}
-    >
+  const body = (
+    <>
       {!draft.cast.length && (
         <p className="text-xs text-muted-foreground">{t('stories.castEmpty')}</p>
       )}
@@ -140,6 +138,16 @@ export function StoryCast({ draft, profiles, disabled, onChange }: Props) {
         <PlusIcon />
         {t('stories.addCharacter')}
       </Button>
+    </>
+  );
+  if (bare) return <div className="space-y-2.5">{body}</div>;
+  return (
+    <SettingsSection
+      title={t('stories.cast')}
+      icon={UsersIcon}
+      meta={draft.cast.length || undefined}
+    >
+      {body}
     </SettingsSection>
   );
 }

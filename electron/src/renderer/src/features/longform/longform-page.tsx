@@ -1,5 +1,21 @@
 import { readTextFile } from '@shared/utils/readTextFile';
-import { BookOpenTextIcon, ImportIcon, Redo2Icon, Trash2Icon, Undo2Icon } from 'lucide-react';
+import {
+  BookOpenTextIcon,
+  ImportIcon,
+  ListTreeIcon,
+  Redo2Icon,
+  SlidersHorizontalIcon,
+  SquarePenIcon,
+  Trash2Icon,
+  Undo2Icon,
+  UsersIcon,
+} from 'lucide-react';
+import { useMediaQuery } from '@/hooks/use-media-query';
+import { DubPanelHeader } from '@/features/dub/dub-panel-header';
+import { StoryDock, StoryLayoutMenu, STORY_DOCK_QUERY } from './story-dock';
+import { StoryProjectMenu } from './story-project-menu';
+import { AudiobookDock, AudiobookLayoutMenu } from './audiobook-dock';
+import { trackOf } from './story-timeline-data';
 import { useStoryHistory } from './story-history';
 import { AudioLinesIcon } from 'lucide-react';
 import { SecondarySidebar } from '@/components/workspace-sidebar';
@@ -221,304 +237,565 @@ export function LongformPage({ mode }: { mode: Mode }) {
       setLocalError(describeError(cause));
     }
   };
+  // Wide windows get the editor's layout: panels to arrange, and the page's
+  // menus in the title bar so the workspace keeps its full height.
+  const docked = useMediaQuery(STORY_DOCK_QUERY);
+  const [inspectorHost, setInspectorHost] = useState<HTMLElement | null>(null);
+  const scriptActions = (
+    <div className="flex min-w-0 flex-wrap items-center gap-1">
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <label
+              className={cn(
+                buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
+                'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:disabled]:opacity-50',
+              )}
+            />
+          }
+        >
+          <ImportIcon />
+          <input
+            aria-label={t('audiobook.import')}
+            type="file"
+            accept={mode === 'stories' ? '.txt,.md,.srt,.vtt,.epub,.pdf' : '.txt,.md,.epub,.pdf'}
+            disabled={locked}
+            className="sr-only"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (file) void importFile(file);
+            }}
+          />
+        </TooltipTrigger>
+        <TooltipContent surface="theme" side="top">
+          {t('audiobook.import')}
+        </TooltipContent>
+      </Tooltip>
+      {mode === 'stories' && (
+        <>
+          <IconAction
+            size="icon-sm"
+            label={t('segmentEditing.undo')}
+            icon={Undo2Icon}
+            disabled={!history.canUndo}
+            onClick={history.undo}
+          />
+          <IconAction
+            size="icon-sm"
+            label={t('segmentEditing.redo')}
+            icon={Redo2Icon}
+            disabled={!history.canRedo}
+            onClick={history.redo}
+          />
+        </>
+      )}
+      <IconAction
+        size="icon-sm"
+        label={t('stories.clearScript')}
+        description={t('stories.clearScriptHint')}
+        icon={Trash2Icon}
+        disabled={resetIsUnavailable}
+        onClick={() => setScriptResetRequested(true)}
+      />
+      <ConfirmDialog
+        open={scriptResetRequested}
+        onOpenChange={(nextOpen) => setScriptResetRequested(nextOpen)}
+        title={t('stories.clearScript')}
+        description={resetMessage}
+        confirmLabel={t('stories.clearScript')}
+        onConfirm={() => set(clearedScriptPatch(mode))}
+      />
+      {mode === 'audiobook' && !draft.script.trim() && (
+        <Button
+          variant="ghost"
+          size="sm"
+          title={t('audiobook.load_sample_hint')}
+          disabled={locked}
+          onClick={() => set({ script: SAMPLE_AUDIOBOOK_SCRIPT })}
+        >
+          <SparklesIcon />
+          {t('audiobook.load_sample')}
+        </Button>
+      )}
+    </div>
+  );
+  const notices = (
+    <>
+      {!warningsDismissed && warnings.length > 0 && !session.active && (
+        <ValidationWarnings warnings={warnings} onDismiss={() => setWarningsDismissed(true)} />
+      )}
+      {session.error && (
+        <PipelineFailure
+          failure={session.failure}
+          fallback={session.error}
+          action={<SaveDiagnosticsButton />}
+          onDismiss={dismissLongformError}
+        />
+      )}
+      {localError && (
+        <PipelineFailure fallback={localError} onDismiss={() => setLocalError(null)} />
+      )}
+      <EngineNotice operation={ttsOperation} />
+      {session.storageError && (
+        <div role="alert" className="text-sm text-destructive">
+          {t('common.error')}
+          <Link to="/settings/logs" className="ml-3 underline">
+            {t('settings.logs')}
+          </Link>
+        </div>
+      )}
+    </>
+  );
+  const statsLine = t('audiobook.stats', {
+    count: stats.chapters,
+    words: stats.words,
+    runtime: formatRuntimeClock(runtimeSec),
+  });
   return (
     <div className="flex h-full min-h-0 flex-col">
       <WorkspaceHeader>
-        <h1 className="text-sm font-medium">
+        <h1 className="shrink-0 text-sm font-medium">
           {t(mode === 'stories' ? 'nav.stories' : 'audiobook.title')}
         </h1>
+        {docked && (
+          <StoryProjectMenu
+            mode={mode}
+            draft={draft}
+            disabled={locked}
+            onChange={set}
+            onReplace={(next) => replaceLongformDraft(mode, next)}
+            onBusy={setImporting}
+          />
+        )}
+        {docked && (
+          <div className="ms-auto flex shrink-0 items-center gap-1">
+            {scriptActions}
+            <span aria-hidden="true" className="mx-1 h-4 w-px bg-border" />
+            {mode === 'stories' ? <StoryLayoutMenu /> : <AudiobookLayoutMenu />}
+          </div>
+        )}
         <Link
           to={mode === 'stories' ? '/audiobook' : '/stories'}
-          className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'ms-auto')}
+          className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), !docked && 'ms-auto')}
         >
           {mode === 'stories' ? <BookOpenTextIcon /> : <AudioLinesIcon />}
           {t(mode === 'stories' ? 'audiobook.title' : 'nav.stories')}
         </Link>
       </WorkspaceHeader>
-      <div className="flex min-h-0 flex-1 @max-[40rem]:flex-col">
-        <SecondarySidebar
-          title={t(mode === 'stories' ? 'nav.stories' : 'audiobook.title')}
-          icon={mode === 'stories' ? AudioLinesIcon : BookOpenTextIcon}
-          size="wide"
-          variant="controls"
-          footer={generatePanel}
-          library={
-            <div className="studio-scrollbar min-h-0 flex-1 overflow-y-auto p-3.5 text-[13px]">
-              <ProjectSettings
-                bare
-                mode={mode}
-                draft={draft}
-                disabled={locked}
-                onChange={set}
-                onReplace={(draft) => replaceLongformDraft(mode, draft)}
-                onBusy={setImporting}
-              />
-            </div>
-          }
-          libraryLabel={t('projects.title')}
-          onCollapsedChange={setSidebarCollapsed}
-          className="space-y-1"
-        >
-          <BookBasics
-            mode={mode}
-            draft={draft}
-            profiles={profiles}
-            disabled={locked}
-            onChange={set}
-          />
-          {mode === 'stories' && (
-            <StoryCast draft={draft} profiles={profiles} disabled={locked} onChange={set} />
+      {docked && mode === 'stories' ? (
+        <StoryDock
+          tracks={Math.max(
+            1,
+            new Set(draft.lines.map((line) => trackOf(draft.cast, line.character))).size,
           )}
-          {mode === 'audiobook' && (
-            <CastSettings
-              names={names}
-              cast={draft.voiceCast}
-              profiles={profiles}
-              disabled={locked}
-              onChange={(voiceCast) => set({ voiceCast })}
-            />
-          )}
-          {mode === 'audiobook' && (
-            <ChapterPreviews
-              draft={draft}
-              disabled={locked}
-              canPreview={ttsBlocker === null && voicesReady && !duplicateWords(draft.lexicon)}
-              onBusy={setImporting}
-            />
-          )}
-          <ProductionSettings
-            value={draft.overrides}
-            disabled={locked}
-            onChange={(overrides) => set({ overrides })}
-          />
-          <BookSettings
-            draft={draft}
-            disabled={locked}
-            pronunciation={mode === 'audiobook'}
-            onChange={set}
-            onBusy={setImporting}
-          />
-        </SecondarySidebar>
-        <section className="flex min-w-0 flex-1 flex-col overflow-y-auto">
-          {/* Grows to fill the pane but never shrinks below its content: the
-              editor keeps its height and the notes below it stay in normal flow,
-              so a short window scrolls the pane instead of stacking them. */}
-          <div
-            className={cn(
-              'mx-auto flex w-full flex-[1_0_auto] flex-col gap-4 px-6 py-5',
-              mode === 'stories' ? 'max-w-[112rem]' : 'max-w-6xl',
-            )}
-          >
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <div className="min-w-0 grow basis-64">
-                <h2 className="flex items-center gap-2 text-sm font-medium">
-                  <BookOpenTextIcon className="size-4 text-muted-foreground" />
-                  {t('clone.script')}
-                  <InfoTip
-                    text={t(mode === 'stories' ? 'stories.scriptSubtitle' : 'audiobook.subtitle')}
-                  />
-                </h2>
-              </div>
-              <div className="flex min-w-0 flex-wrap items-center gap-1">
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <label
-                        className={cn(
-                          buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
-                          'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:disabled]:opacity-50',
-                        )}
-                      />
-                    }
-                  >
-                    <ImportIcon />
-                    <input
-                      aria-label={t('audiobook.import')}
-                      type="file"
-                      accept={
-                        mode === 'stories' ? '.txt,.md,.srt,.vtt,.epub,.pdf' : '.txt,.md,.epub,.pdf'
-                      }
-                      disabled={locked}
-                      className="sr-only"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        e.target.value = '';
-                        if (file) void importFile(file);
-                      }}
-                    />
-                  </TooltipTrigger>
-                  <TooltipContent surface="theme" side="top">
-                    {t('audiobook.import')}
-                  </TooltipContent>
-                </Tooltip>
-                {mode === 'stories' && (
-                  <>
-                    <IconAction
-                      size="icon-sm"
-                      label={t('segmentEditing.undo')}
-                      icon={Undo2Icon}
-                      disabled={!history.canUndo}
-                      onClick={history.undo}
-                    />
-                    <IconAction
-                      size="icon-sm"
-                      label={t('segmentEditing.redo')}
-                      icon={Redo2Icon}
-                      disabled={!history.canRedo}
-                      onClick={history.redo}
-                    />
-                  </>
-                )}
-                <IconAction
-                  size="icon-sm"
-                  label={t('stories.clearScript')}
-                  description={t('stories.clearScriptHint')}
-                  icon={Trash2Icon}
-                  disabled={resetIsUnavailable}
-                  onClick={() => setScriptResetRequested(true)}
-                />
-                <ConfirmDialog
-                  open={scriptResetRequested}
-                  onOpenChange={(nextOpen) => setScriptResetRequested(nextOpen)}
-                  title={t('stories.clearScript')}
-                  description={resetMessage}
-                  confirmLabel={t('stories.clearScript')}
-                  onConfirm={() => set(clearedScriptPatch(mode))}
-                />
-                {mode === 'audiobook' && !draft.script.trim() && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    title={t('audiobook.load_sample_hint')}
+          player={Boolean(draft.output)}
+          setup={{
+            content: (
+              <section aria-label={t('dub.project_setup')} className="flex h-full min-h-0 flex-col">
+                <DubPanelHeader icon={SlidersHorizontalIcon} title={t('dub.project_setup')} />
+                <div className="studio-scrollbar min-h-0 flex-1 space-y-1 overflow-x-hidden overflow-y-auto p-3 text-[13px]">
+                  <BookBasics
+                    mode={mode}
+                    draft={draft}
+                    profiles={profiles}
                     disabled={locked}
-                    onClick={() => set({ script: SAMPLE_AUDIOBOOK_SCRIPT })}
-                  >
-                    <SparklesIcon />
-                    {t('audiobook.load_sample')}
-                  </Button>
-                )}
+                    onChange={set}
+                  />
+                  <ProductionSettings
+                    value={draft.overrides}
+                    disabled={locked}
+                    onChange={(overrides) => set({ overrides })}
+                  />
+                  <BookSettings
+                    draft={draft}
+                    disabled={locked}
+                    pronunciation={false}
+                    onChange={set}
+                    onBusy={setImporting}
+                  />
+                </div>
+                <div className="shrink-0 border-t border-border bg-card/40 p-3">
+                  {generatePanel}
+                </div>
+              </section>
+            ),
+          }}
+          cast={{
+            content: (
+              <section aria-label={t('stories.cast')} className="flex h-full min-h-0 flex-col">
+                <DubPanelHeader icon={UsersIcon} title={t('stories.cast')}>
+                  {draft.cast.length > 0 && (
+                    <span className="text-xs text-muted-foreground tabular-nums">
+                      {draft.cast.length}
+                    </span>
+                  )}
+                </DubPanelHeader>
+                <div className="studio-scrollbar min-h-0 flex-1 overflow-y-auto p-3 text-[13px]">
+                  <StoryCast
+                    bare
+                    draft={draft}
+                    profiles={profiles}
+                    disabled={locked}
+                    onChange={set}
+                  />
+                </div>
+              </section>
+            ),
+          }}
+          script={{
+            content: (
+              <section aria-label={t('clone.script')} className="flex h-full min-h-0 flex-col">
+                <DubPanelHeader icon={BookOpenTextIcon} title={t('clone.script')}>
+                  <span className="truncate text-xs text-muted-foreground tabular-nums">
+                    {statsLine}
+                  </span>
+                </DubPanelHeader>
+                <div className="studio-scrollbar min-h-0 flex-1 overflow-y-auto">
+                  <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col gap-4 px-4 py-4">
+                    <StoryEditor
+                      docked
+                      inspectorHost={inspectorHost}
+                      draft={draft}
+                      profiles={profiles}
+                      disabled={locked}
+                      canSynthesize={ttsBlocker === null}
+                      onChange={set}
+                      onBusy={setImporting}
+                      onImportFile={(file) => void importFile(file)}
+                    />
+                    {notices}
+                  </div>
+                </div>
+              </section>
+            ),
+          }}
+          inspector={{
+            content: (
+              <section
+                aria-label={t('stories.inspector')}
+                data-slot="story-inspector"
+                className="flex h-full min-h-0 flex-col"
+              >
+                <DubPanelHeader icon={SquarePenIcon} title={t('stories.inspector')} />
+                <div
+                  ref={setInspectorHost}
+                  className="studio-scrollbar min-h-0 flex-1 overflow-y-auto p-3"
+                />
+              </section>
+            ),
+          }}
+          timeline={{
+            content: (
+              <StoriesResultDock
+                fill
+                draft={draft}
+                canSaveCues={downloadableCues !== null}
+                exporting={exporting}
+                onSaveCues={() => void saveCueSheet()}
+                onDownload={() => void download()}
+                onMoveLine={
+                  locked
+                    ? undefined
+                    : (id, slot) => set({ lines: placeLine(draft.lines, id, slot) })
+                }
+                onChangeLines={locked ? undefined : (lines) => set({ lines })}
+              />
+            ),
+          }}
+        />
+      ) : docked ? (
+        <AudiobookDock
+          setup={
+            <section aria-label={t('dub.project_setup')} className="flex h-full min-h-0 flex-col">
+              <DubPanelHeader icon={SlidersHorizontalIcon} title={t('dub.project_setup')} />
+              <div className="studio-scrollbar min-h-0 flex-1 space-y-1 overflow-x-hidden overflow-y-auto p-3 text-[13px]">
+                <BookBasics
+                  mode={mode}
+                  draft={draft}
+                  profiles={profiles}
+                  disabled={locked}
+                  onChange={set}
+                />
+                <CastSettings
+                  names={names}
+                  cast={draft.voiceCast}
+                  profiles={profiles}
+                  disabled={locked}
+                  onChange={(voiceCast) => set({ voiceCast })}
+                />
+                <ChapterPreviews
+                  draft={draft}
+                  disabled={locked}
+                  canPreview={ttsBlocker === null && voicesReady && !duplicateWords(draft.lexicon)}
+                  onBusy={setImporting}
+                />
+                <ProductionSettings
+                  value={draft.overrides}
+                  disabled={locked}
+                  onChange={(overrides) => set({ overrides })}
+                />
+                <BookSettings
+                  draft={draft}
+                  disabled={locked}
+                  pronunciation
+                  onChange={set}
+                  onBusy={setImporting}
+                />
               </div>
-            </div>
-            {mode === 'audiobook' ? (
-              <div className="flex min-h-64 flex-1 flex-col gap-3">
+              <div className="shrink-0 border-t border-border bg-card/40 p-3">{generatePanel}</div>
+            </section>
+          }
+          chapters={
+            <section aria-label={t('audiobook.outline')} className="flex h-full min-h-0 flex-col">
+              <DubPanelHeader icon={ListTreeIcon} title={t('audiobook.outline')}>
+                {stats.chapters > 0 && (
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {stats.chapters}
+                  </span>
+                )}
+              </DubPanelHeader>
+              <ChapterOutline
+                fill
+                script={draft.script}
+                caret={scriptCaret}
+                textareaRef={audiobookInput}
+                disabled={locked}
+                onJump={setScriptCaret}
+              />
+            </section>
+          }
+          script={
+            <section aria-label={t('clone.script')} className="flex h-full min-h-0 flex-col">
+              <DubPanelHeader icon={BookOpenTextIcon} title={t('clone.script')}>
+                <span className="truncate text-xs text-muted-foreground tabular-nums">
+                  {statsLine}
+                </span>
+              </DubPanelHeader>
+              <div className="shrink-0 border-b border-border/50 px-3 py-2">
                 <AudiobookMarkupToolbar
                   textareaRef={audiobookInput}
                   text={draft.script}
                   disabled={locked}
                   setText={(script) => set({ script })}
                 />
-                <div className="flex min-h-64 flex-1 flex-col gap-3 lg:flex-row">
-                  <ChapterOutline
-                    script={draft.script}
-                    caret={scriptCaret}
-                    textareaRef={audiobookInput}
-                    disabled={locked}
-                    onJump={setScriptCaret}
-                  />
-                  <textarea
-                    dir="auto"
-                    ref={audiobookInput}
-                    aria-label={t('clone.script')}
-                    className="min-h-64 min-w-0 flex-1 resize-none bg-transparent text-base leading-7 outline-none"
-                    value={draft.script}
-                    placeholder={t('audiobook.script_placeholder')}
-                    disabled={locked}
-                    onSelect={(event) => setScriptCaret(event.currentTarget.selectionStart)}
-                    onClick={(event) => setScriptCaret(event.currentTarget.selectionStart)}
-                    onKeyUp={(event) => setScriptCaret(event.currentTarget.selectionStart)}
-                    onChange={(e) => {
-                      set({ script: e.target.value });
-                      setScriptCaret(e.target.selectionStart);
-                      if (warningsDismissed) setWarningsDismissed(false);
-                    }}
-                  />
-                </div>
               </div>
-            ) : (
-              <StoryEditor
-                draft={draft}
-                profiles={profiles}
+              <textarea
+                dir="auto"
+                ref={audiobookInput}
+                aria-label={t('clone.script')}
+                className="studio-scrollbar min-h-0 w-full flex-1 resize-none bg-transparent px-6 py-5 text-base leading-7 outline-none"
+                value={draft.script}
+                placeholder={t('audiobook.script_placeholder')}
                 disabled={locked}
-                canSynthesize={ttsBlocker === null}
-                onChange={set}
-                onBusy={setImporting}
-                onImportFile={(file) => void importFile(file)}
+                onSelect={(event) => setScriptCaret(event.currentTarget.selectionStart)}
+                onClick={(event) => setScriptCaret(event.currentTarget.selectionStart)}
+                onKeyUp={(event) => setScriptCaret(event.currentTarget.selectionStart)}
+                onChange={(e) => {
+                  set({ script: e.target.value });
+                  setScriptCaret(e.target.selectionStart);
+                  if (warningsDismissed) setWarningsDismissed(false);
+                }}
               />
-            )}
-            <p className="text-xs text-muted-foreground">
-              {t('audiobook.stats', {
-                count: stats.chapters,
-                words: stats.words,
-                runtime: formatRuntimeClock(runtimeSec),
-              })}
-            </p>
-            {!warningsDismissed && warnings.length > 0 && !session.active && (
-              <ValidationWarnings
-                warnings={warnings}
-                onDismiss={() => setWarningsDismissed(true)}
-              />
-            )}
-            {session.error && (
-              <PipelineFailure
-                failure={session.failure}
-                fallback={session.error}
-                action={<SaveDiagnosticsButton />}
-                onDismiss={dismissLongformError}
-              />
-            )}
-            {localError && (
-              <PipelineFailure fallback={localError} onDismiss={() => setLocalError(null)} />
-            )}
-            <EngineNotice operation={ttsOperation} />
-            {session.storageError && (
-              <div role="alert" className="text-sm text-destructive">
-                {t('common.error')}
-                <Link to="/settings/logs" className="ml-3 underline">
-                  {t('settings.logs')}
-                </Link>
+              <div className="studio-scrollbar max-h-[40%] shrink-0 space-y-3 overflow-y-auto border-t border-border/50 px-4 py-3 empty:hidden">
+                {notices}
               </div>
-            )}
-            {(sidebarCollapsed || mode === 'stories') && (
-              <div
-                className={cn(
-                  'sticky bottom-0 z-10 mt-auto shrink-0 space-y-2',
-                  mode === 'stories' ? '-mx-6 -mb-5' : '-mx-3',
-                )}
-              >
-                {mode === 'stories' && (
-                  <StoriesResultDock
+            </section>
+          }
+          result={
+            draft.output ? (
+              <section aria-label={t('audiobook.output')} className="flex h-full min-h-0 flex-col">
+                <DubPanelHeader icon={AudioLinesIcon} title={t('audiobook.output')} />
+                <div className="studio-scrollbar min-h-0 flex-1 overflow-y-auto px-4 py-3 [&>section]:border-t-0 [&>section]:pt-0">
+                  <AudiobookResult
                     draft={draft}
                     canSaveCues={downloadableCues !== null}
                     exporting={exporting}
                     onSaveCues={() => void saveCueSheet()}
                     onDownload={() => void download()}
-                    onMoveLine={
-                      locked
-                        ? undefined
-                        : (id, slot) => set({ lines: placeLine(draft.lines, id, slot) })
-                    }
-                    onChangeLines={locked ? undefined : (lines) => set({ lines })}
                   />
-                )}
-                {sidebarCollapsed && (
-                  <div className="rounded-2xl border border-border/70 bg-background/75 p-3.5 shadow-lg backdrop-blur-lg">
-                    {generatePanel}
-                  </div>
-                )}
+                </div>
+              </section>
+            ) : null
+          }
+        />
+      ) : (
+        <div className="flex min-h-0 flex-1 @max-[40rem]:flex-col">
+          <SecondarySidebar
+            title={t(mode === 'stories' ? 'nav.stories' : 'audiobook.title')}
+            icon={mode === 'stories' ? AudioLinesIcon : BookOpenTextIcon}
+            size="wide"
+            variant="controls"
+            footer={generatePanel}
+            library={
+              <div className="studio-scrollbar min-h-0 flex-1 overflow-y-auto p-3.5 text-[13px]">
+                <ProjectSettings
+                  bare
+                  mode={mode}
+                  draft={draft}
+                  disabled={locked}
+                  onChange={set}
+                  onReplace={(draft) => replaceLongformDraft(mode, draft)}
+                  onBusy={setImporting}
+                />
               </div>
+            }
+            libraryLabel={t('projects.title')}
+            onCollapsedChange={setSidebarCollapsed}
+            className="space-y-1"
+          >
+            <BookBasics
+              mode={mode}
+              draft={draft}
+              profiles={profiles}
+              disabled={locked}
+              onChange={set}
+            />
+            {mode === 'stories' && (
+              <StoryCast draft={draft} profiles={profiles} disabled={locked} onChange={set} />
             )}
-            {draft.output && mode === 'audiobook' && (
-              <AudiobookResult
-                draft={draft}
-                canSaveCues={downloadableCues !== null}
-                exporting={exporting}
-                onSaveCues={() => void saveCueSheet()}
-                onDownload={() => void download()}
+            {mode === 'audiobook' && (
+              <CastSettings
+                names={names}
+                cast={draft.voiceCast}
+                profiles={profiles}
+                disabled={locked}
+                onChange={(voiceCast) => set({ voiceCast })}
               />
             )}
-          </div>
-        </section>
-      </div>
+            {mode === 'audiobook' && (
+              <ChapterPreviews
+                draft={draft}
+                disabled={locked}
+                canPreview={ttsBlocker === null && voicesReady && !duplicateWords(draft.lexicon)}
+                onBusy={setImporting}
+              />
+            )}
+            <ProductionSettings
+              value={draft.overrides}
+              disabled={locked}
+              onChange={(overrides) => set({ overrides })}
+            />
+            <BookSettings
+              draft={draft}
+              disabled={locked}
+              pronunciation={mode === 'audiobook'}
+              onChange={set}
+              onBusy={setImporting}
+            />
+          </SecondarySidebar>
+          <section className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+            {/* Grows to fill the pane but never shrinks below its content: the
+              editor keeps its height and the notes below it stay in normal flow,
+              so a short window scrolls the pane instead of stacking them. */}
+            <div
+              className={cn(
+                'mx-auto flex w-full flex-[1_0_auto] flex-col gap-4 px-6 py-5',
+                mode === 'stories' ? 'max-w-[112rem]' : 'max-w-6xl',
+              )}
+            >
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <div className="min-w-0 grow basis-64">
+                  <h2 className="flex items-center gap-2 text-sm font-medium">
+                    <BookOpenTextIcon className="size-4 text-muted-foreground" />
+                    {t('clone.script')}
+                    <InfoTip
+                      text={t(mode === 'stories' ? 'stories.scriptSubtitle' : 'audiobook.subtitle')}
+                    />
+                  </h2>
+                </div>
+                {!docked && scriptActions}
+              </div>
+              {mode === 'audiobook' ? (
+                <div className="flex min-h-64 flex-1 flex-col gap-3">
+                  <AudiobookMarkupToolbar
+                    textareaRef={audiobookInput}
+                    text={draft.script}
+                    disabled={locked}
+                    setText={(script) => set({ script })}
+                  />
+                  <div className="flex min-h-64 flex-1 flex-col gap-3 lg:flex-row">
+                    <ChapterOutline
+                      script={draft.script}
+                      caret={scriptCaret}
+                      textareaRef={audiobookInput}
+                      disabled={locked}
+                      onJump={setScriptCaret}
+                    />
+                    <textarea
+                      dir="auto"
+                      ref={audiobookInput}
+                      aria-label={t('clone.script')}
+                      className="min-h-64 min-w-0 flex-1 resize-none bg-transparent text-base leading-7 outline-none"
+                      value={draft.script}
+                      placeholder={t('audiobook.script_placeholder')}
+                      disabled={locked}
+                      onSelect={(event) => setScriptCaret(event.currentTarget.selectionStart)}
+                      onClick={(event) => setScriptCaret(event.currentTarget.selectionStart)}
+                      onKeyUp={(event) => setScriptCaret(event.currentTarget.selectionStart)}
+                      onChange={(e) => {
+                        set({ script: e.target.value });
+                        setScriptCaret(e.target.selectionStart);
+                        if (warningsDismissed) setWarningsDismissed(false);
+                      }}
+                    />
+                  </div>
+                </div>
+              ) : (
+                <StoryEditor
+                  draft={draft}
+                  profiles={profiles}
+                  disabled={locked}
+                  canSynthesize={ttsBlocker === null}
+                  onChange={set}
+                  onBusy={setImporting}
+                  onImportFile={(file) => void importFile(file)}
+                />
+              )}
+              <p className="text-xs text-muted-foreground">{statsLine}</p>
+              {notices}
+              {(sidebarCollapsed || mode === 'stories') && (
+                <div
+                  className={cn(
+                    'sticky bottom-0 z-10 mt-auto shrink-0 space-y-2',
+                    mode === 'stories' ? '-mx-6 -mb-5' : '-mx-3',
+                  )}
+                >
+                  {mode === 'stories' && (
+                    <StoriesResultDock
+                      draft={draft}
+                      canSaveCues={downloadableCues !== null}
+                      exporting={exporting}
+                      onSaveCues={() => void saveCueSheet()}
+                      onDownload={() => void download()}
+                      onMoveLine={
+                        locked
+                          ? undefined
+                          : (id, slot) => set({ lines: placeLine(draft.lines, id, slot) })
+                      }
+                      onChangeLines={locked ? undefined : (lines) => set({ lines })}
+                    />
+                  )}
+                  {sidebarCollapsed && (
+                    <div className="rounded-2xl border border-border/70 bg-background/75 p-3.5 shadow-lg backdrop-blur-lg">
+                      {generatePanel}
+                    </div>
+                  )}
+                </div>
+              )}
+              {draft.output && mode === 'audiobook' && (
+                <AudiobookResult
+                  draft={draft}
+                  canSaveCues={downloadableCues !== null}
+                  exporting={exporting}
+                  onSaveCues={() => void saveCueSheet()}
+                  onDownload={() => void download()}
+                />
+              )}
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }

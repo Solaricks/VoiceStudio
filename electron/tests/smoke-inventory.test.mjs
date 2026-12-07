@@ -79,7 +79,7 @@ test('renderer smokes do not depend on a live backend', () => {
 test('renderer smoke count is deliberate', () => {
   // Update on purpose when a renderer smoke is added or removed.
   const renderer = listSmokes(dir).filter((smoke) => smoke.kind === 'renderer');
-  assert.equal(renderer.length, 42);
+  assert.equal(renderer.length, 41);
 });
 
 test('the smoke server turns off the GitHub star fetch, so no smoke reaches the internet', () => {

@@ -4592,8 +4592,6 @@
     "activeCount": "التنزيلات الجارية: {{count}}"
   },
   "disabledReason": {
-    "files_required": "أضف مقطع فيديو واحدًا على الأقل أولًا.",
-    "languages_required": "اختر لغة هدف واحدة على الأقل.",
     "language_required": "اختر لغة الهدف أولًا.",
     "translation_not_ready": "اضبط محرك ترجمة أولًا.",
     "recovery_pending": "استأنف الخطوة المتوقفة أو ألغها أولًا.",
@@ -4797,6 +4795,8 @@
     "moved": "تم نقل {{panel}}",
     "resize": "تغيير حجم اللوحات",
     "layout": "التخطيط",
+    "layout_edit": "التحرير",
+    "layout_timeline": "المخطط الزمني أولًا",
     "layout_auto": "مطابقة الفيديو",
     "layout_landscape": "صورة عريضة",
     "layout_portrait": "صورة طولية",

@@ -84,7 +84,7 @@ try {
   const base = process.env.VOICESTUDIO_UI_URL || 'http://localhost:3902';
   await page.goto(base + '/#/audiobook');
   assert(await page.getByRole('button', { name: 'Create audiobook', exact: true }).isDisabled());
-  await pickNarrator(page);
+  await pickNarrator(page, '[data-dock-panel="setup"]');
   await page
     .getByRole('textbox', { name: 'Script', exact: true })
     .fill('# Chapter one\n[voice:Mara] Hello from this book.');
@@ -144,12 +144,12 @@ try {
   );
   assert.equal(await page.getByLabel('Author', { exact: true }).inputValue(), 'Test author');
   assert.equal(await page.getByLabel('Word', { exact: true }).inputValue(), 'SQL');
-  // Projects is a tab beside the controls; Audiobook (the pane title) switches back.
-  await page.getByRole('tab', { name: 'Projects', exact: true }).click();
+  // Projects open from the book's name in the title bar.
+  await page.getByRole('button', { name: 'Switch project', exact: true }).click();
   await page.getByLabel('Project name', { exact: true }).fill('Saved book fixture');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await page.getByRole('button', { name: 'Saved book fixture', exact: true }).waitFor();
-  await page.getByRole('tab', { name: 'Audiobook', exact: true }).click();
+  await page.keyboard.press('Escape');
   await page.getByRole('textbox', { name: 'Script', exact: true }).fill('Unsaved edit');
   await page.goto((process.env.VOICESTUDIO_UI_URL || 'http://localhost:3902') + '/#/projects');
   await page.getByRole('button', { name: 'Rename Saved book fixture', exact: true }).click();
@@ -162,10 +162,7 @@ try {
   await page.waitForFunction(() =>
     document.querySelector('textarea[aria-label="Script"]')?.value.includes('[voice:Mara]'),
   );
-  await page
-    .locator('[data-slot=secondary-sidebar]')
-    .getByText('Projects', { exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Switch project', exact: true }).click();
   await page.getByRole('button', { name: 'Delete Renamed book fixture', exact: true }).click();
   await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   await page
@@ -177,14 +174,14 @@ try {
     .getByRole('button', { name: 'Stories', exact: true })
     .click();
   await page.getByRole('dialog').getByRole('link', { name: 'Stories', exact: true }).click();
-  await pickNarrator(page);
+  // Wide Stories is a dock: the narrator is in the Setup panel, the cast in its own.
+  await pickNarrator(page, '[data-dock-panel="setup"]');
   await page.getByRole('button', { name: 'Add First Line', exact: true }).click();
   await page.getByRole('textbox', { name: /Enter dialogue/ }).fill('A story line [pause 0.5s]');
-  await page.locator('aside summary').filter({ hasText: /^Cast/ }).click();
   await page.getByRole('button', { name: 'Add character', exact: true }).click();
   await page.getByLabel('Character name', { exact: true }).fill('Mara');
   const character = page
-    .locator('aside [data-slot=cast-member]')
+    .locator('[data-dock-panel="cast"] [data-slot=cast-member]')
     .filter({ has: page.getByLabel('Character name', { exact: true }) });
   await character.getByRole('button', { name: 'Voice: Default', exact: true }).click();
   await page
@@ -285,9 +282,9 @@ try {
 }
 
 // The sidebar's narrator is a picker: open it, then choose the voice from its list.
-async function pickNarrator(page) {
+async function pickNarrator(page, scope = '[data-slot=secondary-sidebar]') {
   await page
-    .locator('[data-slot=secondary-sidebar]')
+    .locator(scope)
     .getByRole('button', { name: 'Voice: Choose a voice', exact: true })
     .click();
   await page

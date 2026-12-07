@@ -40,7 +40,6 @@ try {
     '/audiobook',
     '/projects',
     '/tools',
-    '/batch',
     '/gallery',
     '/dub',
     '/design',

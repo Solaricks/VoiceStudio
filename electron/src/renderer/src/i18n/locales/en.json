@@ -4536,8 +4536,6 @@
     "activeCount": "Downloads in progress: {{count}}"
   },
   "disabledReason": {
-    "files_required": "Add at least one video first.",
-    "languages_required": "Pick at least one target language.",
     "language_required": "Choose a target language first.",
     "translation_not_ready": "Set up a translation engine first.",
     "recovery_pending": "Resume or cancel the interrupted step first.",
@@ -4733,6 +4731,8 @@
     "moved": "{{panel}} moved",
     "resize": "Resize panels",
     "layout": "Layout",
+    "layout_edit": "Editing",
+    "layout_timeline": "Timeline first",
     "layout_auto": "Match the video",
     "layout_landscape": "Wide picture",
     "layout_portrait": "Tall picture",

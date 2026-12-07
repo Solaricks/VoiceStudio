@@ -6,7 +6,6 @@ const SECONDARY_ROUTES = new Set([
   '/stories',
   '/audiobook',
   '/tools',
-  '/batch',
   '/gallery',
   '/personas',
   '/projects',

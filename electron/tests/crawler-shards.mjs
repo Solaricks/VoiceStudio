@@ -17,7 +17,6 @@ export const ROUTE_WEIGHTS = {
   '/stories': 49,
   '/audiobook': 48,
   '/dub': 46,
-  '/batch': 40,
   '/design': 34,
   '/workflows': 23,
   '/projects': 22,

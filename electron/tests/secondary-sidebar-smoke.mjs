@@ -19,7 +19,6 @@ try {
       "stories",
       "audiobook",
       "tools",
-      "batch",
       "gallery",
       "projects",
       "dub",
@@ -29,7 +28,26 @@ try {
       await page.goto(baseUrl + "/#/" + route);
       await page.waitForTimeout(100);
       const sideCandidates = page.locator("[data-slot=secondary-sidebar]");
-      await sideCandidates.first().waitFor({ state: "attached" });
+      // Wide Stories and Audiobook are docks of panels with their menus in the title bar, not a side pane.
+      const dockPanels = {
+        stories: ["setup", "cast", "script", "inspector", "timeline"],
+        audiobook: ["setup", "chapters", "script"],
+      }[route];
+      const docked = Boolean(dockPanels) && width >= 1024;
+      if (docked) {
+        await page.locator("[data-slot=dock-layout]").waitFor();
+        for (const id of dockPanels)
+          await page.locator(`[data-dock-slot="${id}"]`).waitFor();
+        await page.getByRole("button", { name: "Switch project", exact: true }).waitFor();
+        await page.getByRole("button", { name: "Layout", exact: true }).waitFor();
+        // A page kept alive (Dubbing) may leave its own pane in the document, hidden.
+        assert.equal(
+          await sideCandidates.evaluateAll(
+            (nodes) => nodes.filter((node) => node.getClientRects().length > 0).length,
+          ),
+          0,
+        );
+      } else await sideCandidates.first().waitFor({ state: "attached" });
       if (route === "dub") {
         const projectSetup = page.getByRole("button", { name: "Project setup", exact: true });
         // Dubbing is kept alive between visits: it starts closed, then reopens as it was left.
@@ -37,7 +55,7 @@ try {
         if (width === 1920) assert.equal(expanded, "false");
         if (expanded === "false") await projectSetup.click();
       }
-      await sideCandidates.first().getByRole("separator").waitFor({ state: "visible" });
+      if (!docked) await sideCandidates.first().getByRole("separator").waitFor({ state: "visible" });
       const compactMain = page.locator("[data-slot=compact-main-sidebar]");
       // A section with its own pane keeps navigation to the icon rail at every width.
       await compactMain.waitFor();
@@ -89,6 +107,10 @@ try {
       );
       await expandedMain.getByRole("button", { name: "Close" }).click();
       await compactMain.waitFor();
+      if (docked) {
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        continue;
+      }
       await page.waitForFunction(() => {
         // Count rendered sidebars only: a page kept alive (Dubbing) stays in the
         // document, hidden, with its own sidebar.
@@ -176,7 +198,6 @@ try {
     "stories",
     "audiobook",
     "tools",
-    "batch",
     "gallery",
     "projects",
     "dub",

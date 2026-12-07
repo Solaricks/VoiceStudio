@@ -40,6 +40,35 @@ function readSort(): Sort {
   }
 }
 
+/** A stable number per voice, so its colour and waveform stay the same between visits. */
+function voiceSeed(text: string): number {
+  let seed = 2166136261;
+  for (let index = 0; index < text.length; index += 1)
+    seed = Math.imul(seed ^ text.charCodeAt(index), 16777619);
+  return seed >>> 0;
+}
+
+const WAVE_BARS = 28;
+
+/** Each voice's own colour and a waveform drawn from its name: decoration, not its audio. */
+export function voiceLook(id: string): { hue: number; bars: number[] } {
+  let seed = voiceSeed(id) || 1;
+  const next = () => {
+    seed ^= seed << 13;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5;
+    seed >>>= 0;
+    return seed / 4294967296;
+  };
+  const hue = Math.floor(next() * 360);
+  const bars = Array.from({ length: WAVE_BARS }, (_, index) => {
+    // Louder in the middle, like a spoken phrase.
+    const envelope = Math.sin(((index + 0.5) / WAVE_BARS) * Math.PI);
+    return Math.round((0.2 + 0.8 * next() * envelope) * 100) / 100;
+  });
+  return { hue, bars };
+}
+
 function VoiceCard({
   profile,
   current,
@@ -53,9 +82,13 @@ function VoiceCard({
   const photo = useProfileImageSave(profile);
   const language = profile.language === 'Auto' ? null : profile.language;
   const hasFile = (event: DragEvent) => Array.from(event.dataTransfer.types).includes('Files');
+  const look = useMemo(() => voiceLook(profile.id), [profile.id]);
   return (
     <div
       data-slot="voice-card"
+      style={{
+        backgroundImage: `linear-gradient(100deg, hsl(${look.hue} 70% 62% / 0.14), transparent 46%)`,
+      }}
       // The photo ignores pointer events so clicks reach the card; drops land on the whole card.
       onDragOver={(event) => hasFile(event) && event.preventDefault()}
       onDrop={(event) => {
@@ -66,7 +99,7 @@ function VoiceCard({
         if (file) void photo.save(file);
       }}
       className={cn(
-        'group/card relative flex h-[72px] min-w-0 items-center gap-2 rounded-2xl border px-3 transition-colors hover:border-border hover:bg-muted/40 has-[[data-choose]:focus-visible]:ring-2 has-[[data-choose]:focus-visible]:ring-ring @sm:gap-3 @sm:px-4',
+        '@container group/card relative flex h-[72px] min-w-0 items-center gap-2 rounded-2xl border px-3 transition-colors hover:border-border hover:bg-muted/40 has-[[data-choose]:focus-visible]:ring-2 has-[[data-choose]:focus-visible]:ring-ring @sm:gap-3 @sm:px-4',
         current ? 'border-primary/60 bg-primary/5' : 'border-border/70 bg-card/50',
       )}
     >
@@ -103,6 +136,19 @@ function VoiceCard({
         {language && (
           <span className="mt-0.5 block truncate text-sm text-muted-foreground">{language}</span>
         )}
+      </span>
+      <span
+        aria-hidden="true"
+        data-slot="voice-wave"
+        className="pointer-events-none hidden h-8 w-28 shrink-0 items-center gap-[2px] opacity-70 transition-opacity group-hover/card:opacity-100 @[26rem]:flex"
+      >
+        {look.bars.map((bar, index) => (
+          <span
+            key={index}
+            className="min-w-0 flex-1 rounded-full"
+            style={{ height: `${bar * 100}%`, backgroundColor: `hsl(${look.hue} 65% 68% / 0.75)` }}
+          />
+        ))}
       </span>
       <Button
         variant="ghost"
@@ -178,7 +224,7 @@ export function VoiceSetup({ onChosen, onBack }: { onChosen: () => void; onBack:
   return (
     <section
       data-slot="voice-chooser"
-      className="@container mx-auto flex w-full max-w-3xl flex-col gap-7"
+      className="@container mx-auto flex w-full max-w-3xl flex-col gap-6 @4xl:max-w-none"
     >
       <div className="flex items-center gap-3">
         <Button
@@ -195,84 +241,93 @@ export function VoiceSetup({ onChosen, onBack }: { onChosen: () => void; onBack:
           {t('cloneFlow.choose_voice')}
         </h2>
       </div>
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="me-auto text-lg font-semibold tracking-tight">
-            {t('clone.saved_profiles')}
-          </h3>
-          {eligibleVoices.length > SEARCH_ABOVE && (
-            <div className="relative w-full sm:w-56">
-              <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                aria-label={t('common.search')}
-                placeholder={t('common.search')}
-                className="h-8 ps-8 text-sm"
-              />
-            </div>
-          )}
-          {eligibleVoices.length > 1 && (
-            <div
-              role="radiogroup"
-              aria-label={t('cloneFlow.sort_label')}
-              className="flex items-center gap-0.5 rounded-lg bg-muted/40 p-0.5 ring-1 ring-inset ring-border/50"
-            >
-              {(['recent', 'name'] as const).map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={sort === value}
-                  onClick={() => chooseSort(value)}
-                  className={cn(
-                    'h-7 rounded-md px-2.5 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
-                    sort === value
-                      ? 'bg-background text-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground',
-                  )}
-                >
-                  {t(value === 'recent' ? 'cloneFlow.sort_recent' : 'cloneFlow.sort_name')}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-        <div ref={scrollRef} className="-m-1 max-h-[19rem] overflow-y-auto p-1">
-          {eligibleVoices.length === 0 ? (
-            !profiles.isPending && (
-              <p className="text-sm text-muted-foreground">{t('cloneFlow.choose_hint')}</p>
-            )
-          ) : voices.length === 0 ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">
-              {t('preferences.no_matches')}
+      {/* With room, the voices fill the page and adding one stays beside them. */}
+      <div className="flex flex-col gap-7 @4xl:flex-row @4xl:items-start @4xl:gap-6">
+        <div className="@container/voices min-w-0 flex-1 space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="me-auto text-lg font-semibold tracking-tight">
+              {t('clone.saved_profiles')}
+            </h3>
+            {eligibleVoices.length > SEARCH_ABOVE && (
+              <div className="relative w-full sm:w-56">
+                <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  aria-label={t('common.search')}
+                  placeholder={t('common.search')}
+                  className="h-8 ps-8 text-sm"
+                />
+              </div>
+            )}
+            {eligibleVoices.length > 1 && (
+              <div
+                role="radiogroup"
+                aria-label={t('cloneFlow.sort_label')}
+                className="flex items-center gap-0.5 rounded-lg bg-muted/40 p-0.5 ring-1 ring-inset ring-border/50"
+              >
+                {(['recent', 'name'] as const).map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={sort === value}
+                    onClick={() => chooseSort(value)}
+                    className={cn(
+                      'h-7 rounded-md px-2.5 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+                      sort === value
+                        ? 'bg-background text-foreground shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    {t(value === 'recent' ? 'cloneFlow.sort_recent' : 'cloneFlow.sort_name')}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div
+            ref={scrollRef}
+            className="studio-scrollbar -m-1 max-h-[19rem] overflow-y-auto p-1 @2xl/voices:max-h-[calc(100vh-15rem)]"
+          >
+            {eligibleVoices.length === 0 ? (
+              !profiles.isPending && (
+                <p className="text-sm text-muted-foreground">{t('cloneFlow.choose_hint')}</p>
+              )
+            ) : voices.length === 0 ? (
+              <p className="py-6 text-center text-sm text-muted-foreground">
+                {t('preferences.no_matches')}
+              </p>
+            ) : presentation === 'virtual' ? (
+              <div className="relative w-full" style={{ height: rows.getTotalSize() }}>
+                {rows.getVirtualItems().map((row) => (
+                  <div
+                    key={row.key}
+                    className="absolute left-0 top-0 w-full pb-2"
+                    style={{ transform: `translateY(${row.start}px)` }}
+                  >
+                    {card(voices[row.index])}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              // A few voices get full-width rows with their waveforms; a library gets two columns.
+              <div className={cn('grid gap-2', voices.length > 4 && '@2xl/voices:grid-cols-2')}>
+                {voices.map(card)}
+              </div>
+            )}
+          </div>
+          {profiles.isPending && (
+            <p role="status" className="text-sm text-muted-foreground">
+              {t('preferences.loading')}
             </p>
-          ) : presentation === 'virtual' ? (
-            <div className="relative w-full" style={{ height: rows.getTotalSize() }}>
-              {rows.getVirtualItems().map((row) => (
-                <div
-                  key={row.key}
-                  className="absolute left-0 top-0 w-full pb-2"
-                  style={{ transform: `translateY(${row.start}px)` }}
-                >
-                  {card(voices[row.index])}
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="grid gap-2">{voices.map(card)}</div>
           )}
         </div>
+        <section className="space-y-2 @4xl:sticky @4xl:top-0 @4xl:w-[23rem] @4xl:shrink-0 @4xl:rounded-2xl @4xl:border @4xl:border-border/70 @4xl:bg-card/40 @4xl:p-4">
+          <h3 className="text-lg font-semibold tracking-tight">{t('cloneFlow.add_voice')}</h3>
+          <ReferencePanel setup />
+        </section>
       </div>
-      {profiles.isPending && (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t('preferences.loading')}
-        </p>
-      )}
-      <section className="space-y-2">
-        <h3 className="text-lg font-semibold tracking-tight">{t('cloneFlow.add_voice')}</h3>
-        <ReferencePanel setup />
-      </section>
     </section>
   );
 }
