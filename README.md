@@ -1,3 +1,5 @@
+> **VoiceStudio development has moved back to [debpalash/VoiceStudio](https://github.com/debpalash/VoiceStudio).** Please open [issues](https://github.com/debpalash/VoiceStudio/issues) and [pull requests](https://github.com/debpalash/VoiceStudio/pulls) there. Historical installers and updater feeds remain available here.
+
 <div align="center">
   <h1><sub><img src="docs/logo.png" alt="" width="36" height="36" /></sub> VoiceStudio</h1>
   <p>
